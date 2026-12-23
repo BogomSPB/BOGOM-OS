@@ -78,27 +78,10 @@ canvas.onkeydown=e=>{
 };
 for(const b of document.querySelectorAll('[data-key]'))b.onclick=()=>{auto=false;select(b.dataset.key)};
 $('#cycle').onclick=()=>{auto=!auto;if(auto){paused=false;nextTime=0}pauseLabel();cycleLabel();wake()};
-let timer;
-function replay(animate){
-  clearInterval(timer);
-  if(!data)return;
-  const labels={right:tr('Turn right','Направо'),left:tr('Turn left','Налево'),body_changed:tr('Body changed','Смена тела')};
-  const trace=$('#trace');trace.replaceChildren();
-  [...data.turns,data.stop,...data.pending].forEach((step,i)=>{
-    const li=document.createElement('li'),num=document.createElement('small');
-    num.textContent='0'+(i+1)+' / '+(i<2?'OK':i===2?'STOP':'PENDING');
-    li.append(num,labels[step]);trace.append(li);
-    if(!animate||reduced.matches)li.className='on';
-  });
-  let i=0;
-  if(animate&&!reduced.matches)timer=setInterval(()=>{
-    trace.children[i++].className='on';if(i===4)clearInterval(timer);
-  },580);
-}
 function pauseLabel(){$('#pause').textContent=paused?tr('Rotate','Вращать'):tr('Pause','Пауза')}
 $('#pause').onclick=()=>{paused=!paused;auto=false;cycleLabel();pauseLabel();wake()};
 reduced.onchange=()=>{paused=reduced.matches;auto=false;cycleLabel();pauseLabel();wake()};
-$('#replay').onclick=()=>replay(true);
+
 function translate(){
   for(const b of document.querySelectorAll('[data-key]'))b.setAttribute('aria-label',tr(b.dataset.name,b.dataset.local));
   document.documentElement.lang=ru?'ru':'en';
@@ -123,7 +106,7 @@ function translate(){
     }
     $('#modules').append(row);
   }
-  pauseLabel();cycleLabel();replay(false);
+  pauseLabel();cycleLabel();document.dispatchEvent(new Event('languagechange'));
   if(data){
     $('#scores').replaceChildren();
     for(const [n,hits] of data.learning.samples){

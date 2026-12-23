@@ -69,3 +69,30 @@ canvas{aspect-ratio:1.29}
 #forms [aria-pressed=true] img{filter:sepia(1) saturate(6) hue-rotate(26deg)}
 #forms[hidden]{display:none}
 @media(max-width:980px){#forms{grid-template-columns:repeat(5,1fr);max-width:320px}#forms img{max-width:48px;margin:auto}}
+#experiment{scroll-margin-top:12px}
+#experiment h2{max-width:100%;font-size:clamp(38px,5vw,76px)}
+#experiment h3{margin:18px 0;font-size:clamp(30px,3vw,48px);line-height:1.04;letter-spacing:-.04em}
+#motion{padding-top:76px}
+.labpair{display:grid;grid-template-columns:45% 50%;justify-content:space-between;margin:32px 0;align-items:start}
+.commands{display:flex;flex-wrap:wrap;gap:6px;margin:26px 0}
+.commands button,select{background:#1b201f;border:1px solid var(--line);border-radius:4px;padding:10px 13px;font:14px/1.35 Menlo,monospace}
+.commands button[aria-pressed=true]{color:var(--acid);border-color:var(--acid)}
+.commands button:disabled,#back:disabled{opacity:.42;cursor:default}
+.state,#compare,#stages,#reading,#weights{font:14px/1.55 Menlo,monospace}
+.state div,#stages div,#compare div,#weights div{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid var(--line)}
+#wire{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;border-left:2px solid var(--acid);margin:14px 0 0}
+#phase,#ratio,#reading{color:var(--acid)}
+#ratio{font-size:clamp(52px,6.6vw,92px);letter-spacing:-.07em;font-weight:600;line-height:1.1}
+#stages,#weights{margin:22px 0}
+#restore{font-size:16px}
+#curve{aspect-ratio:2.55;touch-action:auto;background:#161c1a;cursor:default}
+#scrub{width:100%;margin:16px 0;accent-color:var(--acid)}
+.legend{display:flex;justify-content:space-between;color:#ffb48e;font-size:14px;margin-top:8px}
+summary{cursor:pointer;padding:18px 0;border-top:1px solid var(--line);font-size:19px}
+#labstatus:empty{margin:24px 0}
+@media(max-width:780px){
+.labpair{display:block}.labpair>div+div{margin-top:24px}
+.commands button,select{font-size:12px;padding:10px 8px}
+#wire,#weights,#reading,#stages,.state,#compare{font-size:12px}
+#curve{aspect-ratio:1.9}
+}

@@ -6,11 +6,12 @@
 <meta name="description" content="Explore virtual bodies from BOGOM OS, an open local runtime for body adaptation and learning.">
 <meta property="og:image" content="https://bogomspb.github.io/BOGOM-OS/assets/cover.png">
 <link rel="icon" href="assets/mark.svg">
-<link rel="stylesheet" href="style.css?v=2">
-<script defer src="studio.js?v=2"></script>
+<link rel="stylesheet" href="style.css?v=3">
+<script defer src="studio.js?v=3"></script>
 <header><a class="brand" href="#top"><img src="assets/mark.svg" alt=""> BOGOM OS</a>
-<nav><a href="#experiment" data-ru="Опыт">Experiment</a><a href="#system" data-ru="Модули">Modules</a><a href="https://github.com/BogomSPB/BOGOM-OS">GitHub ↗</a></nav>
+<nav><a href="#experiment" data-ru="Опыты">Experiments</a><a href="#system" data-ru="Модули">Modules</a><a href="https://github.com/BogomSPB/BOGOM-OS">GitHub ↗</a></nav>
 <button id="lang" aria-label="Switch language">RU</button></header>
+<script defer src="behavior.js?v=1"></script>
 <main id="top">
 <section class="hero">
 <div class="copy">
@@ -18,7 +19,7 @@
 <h1><span data-ru="Одно ядро.">One core.</span><br><em data-ru="Разные тела.">Many bodies.</em></h1>
 <p data-ru="Локальное ядро учится на собственных наблюдениях. При смене виртуального тела оно заново проверяет, что видит и чем может управлять.">A local core learns from observations. When its virtual body changes, it checks what it can sense and control again.</p>
 <div class="actions"><a class="primary" href="https://github.com/BogomSPB/BOGOM-OS/releases/download/v2.1.0-alpha.1/BOGOM-OS-2.1.0-alpha.1.zip" data-ru="Исходный код ↓">Get source ↓</a>
-<a href="#start" data-ru="Первый запуск">Quick start</a></div>
+<a href="#experiment" data-ru="Внутри ядра">Inside CORE</a></div>
 </div>
 <figure>
 <canvas tabindex="0" aria-label="3D particle model. Drag or use arrow keys to rotate.">BOGOM OS</canvas>
@@ -38,18 +39,58 @@
 </figure>
 </section>
 <section id="experiment">
-<small>01　 /　 <span data-ru="ЗАПИСЬ СИМУЛЯЦИИ">SIMULATION REPLAY</span></small>
-<div class="split"><h2 data-ru="Почему ядро остановилось?">Why did it stop?</h2>
-<div><p data-ru="В очереди три поворота. После второго меняется тело. Последнюю команду нельзя переносить на новое устройство без проверки.">Three turns are queued. After two, the body changes. The remaining command belongs to the previous body.</p>
-<button id="replay" class="primary" data-ru="Повторить опыт ↻">Replay trace ↻</button></div></div>
-<ol id="trace" aria-live="polite"></ol>
-<p class="fine" data-ru="Воспроизведение результата virtual_room.py. После перезапуска local_core.py восстановил подтверждение операции. Роботы не подключены.">Recorded output from virtual_room.py. In a separate restart check, local_core.py restored the operation receipt. No robots are connected.</p>
-<div class="split learning"><h2 data-ru="Чему научилось ядро?">What did it learn?</h2>
+<small>01　 /　 <span data-ru="ЗАПИСЬ ПРОЦЕССА CORE">CORE PROCESS REPLAY</span></small>
+<h2 data-ru="Что меняется вместе с телом?">What changes with the body?</h2>
+<p class="fine" data-ru="Перед вами журнал настоящего запуска с тестовыми устройствами. Выберите команду и сравните ответ CORE с предыдущим состоянием.">These are recorded responses from a real CORE process using simulated devices. Choose a command to inspect its effect.</p>
+<div id="probe" hidden>
+<div class="commands" id="commands" role="group" aria-label="CORE"></div>
+<div class="labpair">
+<div>
+<small id="phase"></small>
+<h3 id="reason"></h3>
+<p id="explain"></p>
+<div class="actions"><button id="back" data-ru="← Назад">← Back</button><button id="forth" class="primary" data-ru="Следующий шаг →">Next step →</button></div>
+</div>
+<div><div class="state" id="memory"></div><pre id="wire"></pre></div>
+</div>
+<details open><summary data-ru="Сравнить две очереди команд">Compare two command queues</summary>
+<div id="compare"></div>
+<p class="fine" data-ru="В этих двух запусках коннектор сам останавливает очередь при смене тела. В шаге 7 выше мы напрямую повторили команду через тестовый интерфейс, чтобы проверить ответ ядра.">In the switched run the connector stops the queue. In step 7 above we sent the turn directly to the fixture interface to check how CORE responds.</p>
+</details>
+<div id="motion">
+<small>02　 /　 BOGOM MOTION</small>
+<h2 data-ru="Как мотор учится движению">How the motor learns</h2>
+<p class="fine" data-ru="Целевая поза задана заранее. Мотор изучает отклик и инерцию каждого звена. Сравните ошибку положения на одном и том же двухсекундном движении до и после настройки.">The target motion is predefined. The controller estimates each joint’s response and inertia. Compare position errors on the same two seconds of motion before and after calibration.</p>
+<div class="commands" id="subjects" role="group" aria-label="BOGOM MOTION">
+<button data-body="bird" data-ru="Птица">Bird</button><button data-body="wolf" data-ru="Волк">Wolf</button><button data-body="returnBird" data-ru="Птица после перезапуска">Bird after restart</button>
+</div>
+<div class="labpair">
+<div>
+<div id="ratio"></div><small data-ru="СНИЖЕНИЕ СРЕДНЕЙ ОШИБКИ">REDUCTION IN MEAN ERROR</small>
+<div id="stages"></div>
+<p id="restore"></p>
+</div>
+<div>
+<label for="joint" data-ru="Звено скелета">Skeleton segment</label> <select id="joint"></select>
+<div id="weights"></div>
+<canvas id="curve" role="img"></canvas>
+<div class="legend"><span data-ru="До настройки">Before calibration</span><em data-ru="После настройки">After calibration</em></div>
+<input type="range" min="0" max="40" value="12" id="scrub" aria-label="Time / Время">
+<output id="reading" for="scrub"></output>
+</div></div>
+<details><summary data-ru="Как измеряли и что сохранилось">Method and saved state</summary>
+<p class="fine" data-ru="Четыре блока по 120 кадров при 60 Гц. После каждого блока проверяем отдельный отрезок 10–12 с без передачи его результатов в обучение. Средняя ошибка — расстояние от конца звена до цели по всем звеньям и кадрам в единицах модели. График показывает отдельное звено через каждые 0,05 с по округлённым координатам. Для птицы повторно открываем базу после обучения волка.">Four blocks of 120 frames at 60 Hz. After each block a separate 10–12 s segment is evaluated without feeding it into training. The mean is endpoint distance across all segments and frames in model units. The plot samples one segment every 0.05 s using rounded coordinates. Bird settings are read back from disk after wolf training.</p>
+</details>
+</div>
+</div>
+<p id="labstatus" role="status">…</p>
+<div class="actions"><a href="assets/behavior.json" download data-ru="Скачать измерения ↓">Download measurements ↓</a><a href="https://github.com/BogomSPB/BOGOM-OS/tree/main/tools/behavior" data-ru="Запустить у себя ↗">Run locally ↗</a></div>
+<div class="split learning"><h2 data-ru="Прогноз размера облака">Predicting cloud size</h2>
 <div><p data-ru="Мы повторяли 13 значений ширины виртуального облака и считали точные прогнозы. После перезапуска сохранились история оценок и буфер примеров. Этот тест измеряет только повторяющуюся последовательность.">We cycled through 13 particle cloud widths and counted correct predictions. Scores and buffered examples survived a restart. This test measures one repeating sequence only.</p>
 <div id="scores"></div><a href="https://github.com/BogomSPB/BOGOM-OS/blob/main/tools/learning_demo.py" data-ru="Воспроизвести на C++17 ↗">Reproduce with C++17 ↗</a></div></div>
 </section>
 <section id="start">
-<small>02　 /　 CORE</small>
+<small>03　 /　 CORE</small>
 <div class="split"><h2 data-ru="Запуск без сети">Run offline</h2><div>
 <p data-ru="Распакуйте исходники на macOS или Linux. В каталоге BOGOM-OS с CPython 3.12 выполните команду. Проверка использует временную память и не требует аккаунта.">Unzip the source on macOS or Linux. In BOGOM-OS with CPython 3.12, run the command below. The check uses temporary storage and needs no account.</p>
 <pre><code>python3 -I -B tools/check.py</code>
@@ -59,13 +100,13 @@
 
 </section>
 <section id="system">
-<small>03　 /　 BOGOM OS</small>
+<small>04　 /　 BOGOM OS</small>
 <h2 data-ru="Как устроена система">Inside the system</h2>
 <div id="modules"></div>
 <p data-ru="В планах — физические роботы и приводы. Альфа работает внутри установленной ОС.">Physical robots and actuators are planned. This alpha runs on a host OS.</p>
 
 </section>
-<section><small>04　 /　 OPEN SOURCE</small>
+<section><small>05　 /　 OPEN SOURCE</small>
 <h2 data-ru="Проверьте на своём устройстве">Try it on your machine</h2>
 <div class="actions"><a class="primary" href="https://github.com/BogomSPB/BOGOM-OS/issues/1" data-ru="Сообщить результат ↗">Report a run ↗</a><a href="https://github.com/BogomSPB/BOGOM-OS/issues" data-ru="Задачи">Open tasks</a><a href="https://github.com/BogomSPB/BOGOM-OS/discussions" data-ru="Обсуждения">Discussions</a></div></section>
 </main>

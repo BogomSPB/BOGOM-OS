@@ -17,11 +17,17 @@
 > [!NOTE]
 > **Developer alpha.** You can reproduce a virtual handoff and inspect host interfaces. Physical robot integration is planned. The source release requires an existing host OS.
 
-## Three commands. Two turns. One stop.
+## Inside CORE
 
-CORE confirms two turns in a virtual room. When the body changes, the last command stays pending. [Replay the trace](https://bogomspb.github.io/BOGOM-OS/#experiment) · [Read the connector](BOGOM-CONNECTORS/virtual_room.py)
+[Step through nine commands](https://bogomspb.github.io/BOGOM-OS/#experiment) · [Inspect motor learning](https://bogomspb.github.io/BOGOM-OS/#motion) · [Run locally](tools/behavior)
 
-We build our own models. CORE runs offline without a profile. The [learning example](tools/learning_demo.py) on main uses C++17 and checks that experience survives a restart on a repeating synthetic signal.
+**What survives a body change?** An avatar completes three turns. Switch bodies after two and the connector stops. In a separate run we send that third turn directly through the fixture interface. CORE replies `denied`. On return, the avatar retains its desk memory and needs a fresh frame to verify the camera.
+
+**How does the controller adapt?** The motor estimates joint response and inertia for a prescribed motion. After 480 training frames, mean endpoint error on a separate segment fell by a factor of 23.9 for the bird and 67.7 for the wolf. The bird's coefficients were recovered after reopening the database. The plot shows individual segments, while the means cover the entire skeleton. These are simulation results only.
+
+[![Wing and leg endpoint errors before and after calibration](docs/assets/motor-error.png)](https://bogomspb.github.io/BOGOM-OS/#motion)
+
+We build our own models. A separate [local prediction experiment](tools/learning_demo.py) uses a C++17 library and a repeating signal to check that experience survives a restart.
 
 ## Run the offline check
 
