@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="370" viewBox="0 0 1280 370" role="img" aria-labelledby="title description">
+  <title id="title">BOGOM OS</title>
+  <desc id="description">An adaptable core connected to several different bodies.</desc>
+  <defs>
+    <linearGradient id="background" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#0b101a"/><stop offset="1" stop-color="#11232b"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#24665c" stop-opacity=".85"/><stop offset="1" stop-color="#14282f" stop-opacity="0"/></radialGradient>
+    <linearGradient id="port" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#3b6874"/><stop offset="1" stop-color="#153245"/></linearGradient>
+    <linearGradient id="core" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#103f3b"/><stop offset="1" stop-color="#152438"/></linearGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#90dbc8" stroke-opacity=".09"/></pattern>
+  </defs>
+  <rect x="1" y="1" width="1278" height="368" rx="35" fill="url(#background)" stroke="#31515b" stroke-width="2"/>
+  <rect x="2" y="2" width="1276" height="366" rx="35" fill="url(#grid)" opacity=".55"/>
+  <ellipse cx="966" cy="177" rx="236" ry="172" fill="url(#glow)"/>
+  <path d="M66 64h12m-6-6v12m1130 236h12m-6-6v12" fill="none" stroke="#52a992" stroke-width="2"/>
+  <text x="64" y="217" fill="#f3f8f6" font-family="Helvetica,Arial,sans-serif" font-weight="700" font-size="108" letter-spacing="-6">BOGOM<tspan dx="22" fill="#77f3cc">OS</tspan></text>
+  <path d="M70 264h535" fill="none" stroke="#314c52" stroke-width="2"/>
+  <path d="M70 264h95" stroke="#78f4cd" stroke-width="3"/><circle cx="605" cy="264" r="3" fill="#79eccb"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#3b696c" stroke-width="2">
+      <path d="M754 99h44l44 46h37M754 271h44l44-46h37m227-126h-42l-45 46h-36m123 126h-42l-45-46h-36"/>
+      <path d="M880 185H790m192 0h91" stroke-dasharray="3 8"/>
+    </g>
+    <g stroke="#5ce4c3" stroke-opacity=".29">
+      <circle cx="932" cy="185" r="96"/><circle cx="932" cy="185" r="115" stroke-dasharray="4 10"/>
+    </g>
+    <path d="M932 118l58 34v66l-58 34-58-34v-66z" fill="url(#core)" stroke="#77f3cc" stroke-width="3"/>
+    <path d="M932 138l40 23v47l-40 23-40-23v-47zM892 161l40 24 40-24m-40 24v46" stroke="#83e9d8" stroke-width="2"/>
+    <circle cx="932" cy="185" r="5" fill="#9cffe0"/>
+    <g fill="#102431" stroke="url(#port)" stroke-width="2">
+      <rect x="684" y="64" width="70" height="70" rx="16"/><rect x="684" y="236" width="70" height="70" rx="16"/>
+      <rect x="1106" y="64" width="70" height="70" rx="16"/><rect x="1106" y="236" width="70" height="70" rx="16"/>
+    </g>
+    <g stroke="#a9e3da" stroke-width="2.1">
+      <circle cx="719" cy="99" r="16"/><path d="M711 102h16m-12-5h8"/>
+      <path d="M719 253l17 10v17l-17 10-17-10v-17zm-17 10l17 10 17-10m-17 10v17"/>
+      <rect x="1124" y="86" width="34" height="26" rx="7"/><path d="M1141 81v5m-6 14h.1m11.9 0h.1"/>
+      <rect x="1124" y="257" width="34" height="11" rx="3"/><rect x="1124" y="274" width="34" height="11" rx="3"/><path d="M1151 262h.1m-.1 17h.1"/>
+    </g>
+  </g>
+</svg>
