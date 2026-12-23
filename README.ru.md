@@ -1,6 +1,6 @@
 [![BOGOM OS • Одно ядро. Разные тела.](docs/assets/cover.png)](https://bogomspb.github.io/BOGOM-OS/?lang=ru)
 
-<p align="center"><a href="https://bogomspb.github.io/BOGOM-OS/?lang=ru"><strong>Вращать 3D-модели</strong></a>　·　<a href="https://github.com/BogomSPB/BOGOM-OS/discussions">Discussions</a>　·　<a href="ROADMAP.md">Roadmap</a></p>
+<p align="center"><a href="https://bogomspb.github.io/BOGOM-OS/?lang=ru"><strong>Вращать 3D-модели</strong></a>　·　<a href="https://github.com/BogomSPB/BOGOM-OS/discussions/18">Discussions</a>　·　<a href="ROADMAP.md">Roadmap</a></p>
 
 <p align="center">
   <a href="https://github.com/BogomSPB/BOGOM-OS/releases/download/v2.1.0-alpha.1/BOGOM-OS-2.1.0-alpha.1.zip"><strong>Скачать ZIP</strong></a>　·
@@ -17,7 +17,7 @@
 > [!NOTE]
 > **Альфа для разработчиков.** Сегодня можно проверить смену виртуального тела и обнаружение интерфейсов компьютера. Подключение физических роботов — следующий этап. Для запуска нужен установленный хост.
 
-### Три команды. Два поворота. Одна остановка.
+## Три команды. Два поворота. Одна остановка.
 
 Ядро подтверждает два поворота в виртуальной комнате. При смене тела оно оставляет последнюю команду в очереди. [Посмотреть опыт](https://bogomspb.github.io/BOGOM-OS/?lang=ru#experiment) · [Открыть код](BOGOM-CONNECTORS/virtual_room.py)
 
@@ -93,6 +93,37 @@ python3 -B BOGOM-CONNECTORS/virtual_room.py
 | `Добавь две антенны` | Меняется текущая конструкция. |
 | `Покажи интеллект` | Ядро показывает статистику прогнозов размера облака и нагрузки. |
 | `Вернись` | На рабочий стол возвращается исходное облако частиц. |
+
+## Что можно проверить
+
+| Возможность | Состояние | Как проверить |
+|---|---|---|
+| Запуск без сети и профиля | Доступно | [Запуск и перезапуск](tools/check.py) |
+| Смена тела | В симуляции | [Два поворота и остановка](BOGOM-CONNECTORS/virtual_room.py) |
+| Сохранение опыта | На тестовых данных | [Пример с C++17](tools/learning_demo.py) |
+| Оболочка macOS | Из исходников | [Сборка](BOGOM-APP/presence-macos/build.sh) |
+| Создание форм | Ограниченный словарь | [Text3D](BOGOM-INTELLIGENCE/gpu/text3d) |
+| Физические приводы, свободная речь, загрузка с USB | В планах | [Этапы](ROADMAP.md) |
+
+На схеме показаны роли модулей. Пунктиром отмечена будущая интеграция.
+
+```mermaid
+flowchart TD
+    C[BOGOM CORE] --> D[ADAPT]
+    C --> I[INTELLIGENCE]
+    C --> M[MEMORY]
+    D --> V[CONNECTORS]
+    V --> R[Virtual room]
+    V -.-> H[Physical devices]
+    I --> A[APP + MOTION]
+    A --> B[Virtual body]
+    style C fill:#ceff49,color:#101314,stroke:#101314
+    click C "https://github.com/BogomSPB/BOGOM-OS/tree/main/BOGOM-CORE"
+    click D "https://github.com/BogomSPB/BOGOM-OS/tree/main/BOGOM-ADAPT"
+    click I "https://github.com/BogomSPB/BOGOM-OS/tree/main/BOGOM-INTELLIGENCE"
+    click M "https://github.com/BogomSPB/BOGOM-OS/tree/main/BOGOM-MEMORY"
+    click V "https://github.com/BogomSPB/BOGOM-OS/tree/main/BOGOM-CONNECTORS"
+```
 
 ## Карта проекта
 

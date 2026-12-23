@@ -1,6 +1,6 @@
 [![BOGOM OS • One core. Many bodies.](docs/assets/cover.png)](https://bogomspb.github.io/BOGOM-OS/)
 
-<p align="center"><a href="https://bogomspb.github.io/BOGOM-OS/"><strong>Explore the 3D demo</strong></a>　·　<a href="https://github.com/BogomSPB/BOGOM-OS/discussions">Discussions</a>　·　<a href="ROADMAP.md">Roadmap</a></p>
+<p align="center"><a href="https://bogomspb.github.io/BOGOM-OS/"><strong>Explore the 3D demo</strong></a>　·　<a href="https://github.com/BogomSPB/BOGOM-OS/discussions/18">Discussions</a>　·　<a href="ROADMAP.md">Roadmap</a></p>
 
 <p align="center">
   <a href="https://github.com/BogomSPB/BOGOM-OS/releases/download/v2.1.0-alpha.1/BOGOM-OS-2.1.0-alpha.1.zip"><strong>Download ZIP</strong></a>　·
@@ -17,7 +17,7 @@
 > [!NOTE]
 > **Developer alpha.** You can reproduce a virtual handoff and inspect host interfaces. Physical robot integration is planned. The source release requires an existing host OS.
 
-### Three commands. Two turns. One stop.
+## Three commands. Two turns. One stop.
 
 CORE confirms two turns in a virtual room. When the body changes, the last command stays pending. [Replay the trace](https://bogomspb.github.io/BOGOM-OS/#experiment) · [Read the connector](BOGOM-CONNECTORS/virtual_room.py)
 
@@ -77,6 +77,39 @@ We welcome robotics and simulation engineers, testers, documentation writers and
 
 
 These projections show actual Text3D output. MOTION controls joints for supported shapes. INTELLIGENCE measures prediction errors and saves experience locally. Custom assemblies use simplified movements.
+
+## What you can verify
+
+| Capability | Status | Evidence |
+|---|---|---|
+| Offline, profile-free startup | Available | [Boot and restart](tools/check.py) |
+| Body change | Simulation | [Two turns and a stop](BOGOM-CONNECTORS/virtual_room.py) |
+| Learning and restore | Synthetic input | [C++17 example](tools/learning_demo.py) |
+| macOS desktop | Build from source | [Build script](BOGOM-APP/presence-macos/build.sh) |
+| Shape generation | Limited vocabulary | [Text3D](BOGOM-INTELLIGENCE/gpu/text3d) |
+| Physical actuation, free dialogue, USB boot | Planned | [Milestones](ROADMAP.md) |
+
+The diagram groups modules by role. The dashed line marks future integration.
+
+```mermaid
+flowchart TD
+    C[BOGOM CORE] --> D[ADAPT]
+    C --> I[INTELLIGENCE]
+    C --> M[MEMORY]
+    D --> V[CONNECTORS]
+    V --> R[Virtual room]
+    V -.-> H[Physical devices]
+    I --> A[APP + MOTION]
+    A --> B[Virtual body]
+    style C fill:#ceff49,color:#101314,stroke:#101314
+    click C "https://github.com/BogomSPB/BOGOM-OS/tree/main/BOGOM-CORE"
+    click D "https://github.com/BogomSPB/BOGOM-OS/tree/main/BOGOM-ADAPT"
+    click I "https://github.com/BogomSPB/BOGOM-OS/tree/main/BOGOM-INTELLIGENCE"
+    click M "https://github.com/BogomSPB/BOGOM-OS/tree/main/BOGOM-MEMORY"
+    click V "https://github.com/BogomSPB/BOGOM-OS/tree/main/BOGOM-CONNECTORS"
+```
+
+[CORE](BOGOM-CORE) · [ADAPT](BOGOM-ADAPT) · [INTELLIGENCE](BOGOM-INTELLIGENCE) · [MEMORY](BOGOM-MEMORY) · [CONNECTORS](BOGOM-CONNECTORS)
 
 ## Build and test
 

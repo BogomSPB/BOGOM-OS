@@ -11,3 +11,11 @@ This is a sequence of checks, with no promised dates. Этапы привяза�
 | Longer term / В перспективе | Physical connectors, more flexible speech and bootable systems require separate validation. Управление приводами, свободный диалог и загрузка без установленной ОС требуют отдельных испытаний. |
 
 [Suggest a test / Предложить проверку](https://github.com/BogomSPB/BOGOM-OS/discussions)
+
+## Work queue · Задачи
+
+1. [Reproduce the alpha · Проверка запуска](https://github.com/BogomSPB/BOGOM-OS/milestone/1)
+2. [Verify virtual bodies · Испытания виртуальных тел](https://github.com/BogomSPB/BOGOM-OS/milestone/2)
+3. [Prepare connectors · Подготовка подключений](https://github.com/BogomSPB/BOGOM-OS/milestone/3)
+
+[Which body should we simulate next? · Какое тело проверить следующим?](https://github.com/BogomSPB/BOGOM-OS/discussions/18)
