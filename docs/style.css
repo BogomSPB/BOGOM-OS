@@ -53,7 +53,6 @@ ol{grid-template-columns:1fr 1fr}.row span{width:100%}.row{font-size:14px}
 #cycle[aria-pressed=true]:before{content:'● ';color:var(--acid)}
 #forms{gap:0;max-width:500px;margin:auto}
 #forms button{padding:7px 10px}
-#task{font-size:15px;line-height:1.3;margin-top:16px;min-height:1.4em}
 #scores{margin:0 0 30px}
 #scores div{font:14px Menlo,monospace;padding:10px 0 16px;background:linear-gradient(to right,var(--acid) var(--score),var(--line) var(--score)) bottom / 100% 3px no-repeat}
 .learning{margin:90px 0 0}
@@ -61,3 +60,12 @@ h1,h2{letter-spacing:-.055em}
 canvas{aspect-ratio:1.29}
 @media(min-width:781px){#forms{display:grid;grid-template-columns:repeat(5,1fr)}#forms button{white-space:nowrap;font-size:clamp(12px,1.15vw,16px);padding:7px 3px}}
 @media(max-width:780px){#forms{display:grid;grid-template-columns:repeat(5,1fr)}#forms button{padding:8px 1px;font-size:12px;white-space:nowrap}.tool{font-size:12px}.tool small{font-size:11px}}
+
+.tool{justify-content:flex-end}
+#forms{grid-template-columns:repeat(10,1fr);gap:3px;max-width:560px}
+#forms button{padding:4px 0;opacity:.72}
+#forms button:is(:hover,[aria-pressed=true]){opacity:1}
+#forms img{display:block;width:100%;height:auto}
+#forms [aria-pressed=true] img{filter:sepia(1) saturate(6) hue-rotate(26deg)}
+#forms[hidden]{display:none}
+@media(max-width:980px){#forms{grid-template-columns:repeat(5,1fr);max-width:320px}#forms img{max-width:48px;margin:auto}}

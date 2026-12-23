@@ -17,32 +17,18 @@ function mark(){
     return [(p%256-128)*10,(128-(p>>8))*10,((i*137)%310)-155];
   });
 }
-const roles={
-  computer:['Host discovery · available interfaces','Обнаружение интерфейсов компьютера'],
-  dog:['Concept · foot contact and balance','Концепция · опора лап и равновесие'],
-  arm:['Concept · joint limits and gripper position','Концепция · пределы суставов и положение захвата'],
-  robot:['Concept · coordinate posture, hands and gaze','Концепция · координация позы, рук и взгляда'],
-  avatar:['Virtual world · verify the camera again','Виртуальная среда · повторная проверка камеры'],
-  bird:['Desktop rig · wings and tail','Скелет оболочки · крылья и хвост'],
-  wolf:['Desktop rig · four-legged gait','Скелет оболочки · походка на четырёх лапах'],
-  rocket:['Text3D · rocket with four stabilizers','Text3D · ракета с четырьмя стабилизаторами'],
-  castle:['Text3D · assembled geometry','Text3D · сборная геометрия'],
-  mark:['BOGOM · particle signature','BOGOM · фирменный знак из частиц']
-};
 const order=['mark','computer','dog','arm','robot','avatar','bird','wolf','rocket','castle'];
 let auto=!paused, nextTime=0;
 function cycleLabel(){
   $('#cycle').setAttribute('aria-pressed',String(auto));
-  $('#task').textContent=tr(...roles[key]);
 }
 function select(k){
   if(!data)return;
   key=k;nextTime=performance.now()+4900;cycleLabel();
   start=points.map(p=>p.slice()); target=data[key];t0=performance.now();
   if(!points.length||paused)points=target.map(p=>p.slice());
-  angle=key==='dog'?-.6:key==='bird'?-.43:-.36;tilt=key==='bird'?1.28:.16;
+  angle=key==='mark'?-.22:key==='dog'?-.6:key==='bird'?-.43:-.36;tilt=key==='bird'?1.28:key==='mark'?0:.16;
   for(const b of document.querySelectorAll('[data-key]'))b.setAttribute('aria-pressed',String(b.dataset.key===key));
-  $('#meter').textContent='8,192 XYZ  /  '+(data[key+'Parts']?('TEXT3D · '+data[key+'Parts']):key==='mark'?'BOGOM':['wolf','bird'].includes(key)?'RIG':'CONCEPT');
   wake();
 }
 function frame(now){
@@ -52,7 +38,8 @@ function frame(now){
   if(auto&&!paused&&!drag&&now>=nextTime)select(order[(order.indexOf(key)+1)%order.length]);
   if(!paused&&!drag)angle+=Math.min(50,now-last)*(auto ? .000138 : .00025);
   last=now;
-  const c=Math.cos(angle),s=Math.sin(angle),u=Math.cos(tilt),v=Math.sin(tilt);
+  const yaw=auto&&key==="mark"?angle*.46:angle;
+  const c=Math.cos(yaw),s=Math.sin(yaw),u=Math.cos(tilt),v=Math.sin(tilt);
   const t=paused?1:Math.min(1,Math.max(0,(now-t0)/820)),q=t*t*(3-2*t);
   ctx.clearRect(0,0,w,h);
   ctx.fillStyle='#455047';
@@ -74,7 +61,9 @@ function frame(now){
   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
   if(!paused&&!drag)wake();
 }
-function wake(){if(!running){running=true;requestAnimationFrame(frame)}}
+function wake(){if(!running&&visible){running=true;requestAnimationFrame(frame)}}
+let visible=true;
+new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)wake()}).observe(canvas);
 new ResizeObserver(()=>{
   canvas.width=Math.round(canvas.clientWidth*Math.min(devicePixelRatio,2));
   canvas.height=Math.round(canvas.clientHeight*Math.min(devicePixelRatio,2));wake();
@@ -111,6 +100,7 @@ $('#pause').onclick=()=>{paused=!paused;auto=false;cycleLabel();pauseLabel();wak
 reduced.onchange=()=>{paused=reduced.matches;auto=false;cycleLabel();pauseLabel();wake()};
 $('#replay').onclick=()=>replay(true);
 function translate(){
+  for(const b of document.querySelectorAll('[data-key]'))b.setAttribute('aria-label',tr(b.dataset.name,b.dataset.local));
   document.documentElement.lang=ru?'ru':'en';
   $('#lang').textContent=ru?'EN':'RU';
   for(const el of document.querySelectorAll('[data-ru]')){
@@ -147,5 +137,5 @@ function translate(){
 $('#lang').onclick=()=>{ru=!ru;translate();history.replaceState(null,'',location.pathname+(ru?'?lang=ru':'')+location.hash)};
 translate();
 Promise.all([fetch('assets/forms.json').then(r=>r.json()),$('.brand img').decode()]).then(([forms])=>{
-  data=forms;data.mark=mark();select('bird');translate();
-}).catch(()=>{$('#meter').textContent=tr('Preview unavailable','Модель недоступна');canvas.style.background='center / contain no-repeat url(assets/cover.png)'});
+  data=forms;data.mark=mark();select('mark');translate();
+}).catch(()=>{$('#forms').hidden=true;canvas.style.background='center / contain no-repeat url(assets/poster.png)'});

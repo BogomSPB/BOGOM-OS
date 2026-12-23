@@ -39,10 +39,12 @@ BOGOM OS 2.1.0-alpha.1 OK 2
 
 [Как устроен запуск CORE](CORE.ru.md) · [Проверить подпись и архив](https://github.com/BogomSPB/BOGOM-OS/releases/tag/v2.1.0-alpha.1)
 
+<p align="center">
 <picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/core-transfer.png">
-  <img src="docs/assets/core-transfer.gif" width="100%" alt="Концепция BOGOM OS. Ядро из частиц переходит с компьютера в робособаку, роборуку, гуманоидного робота и аватара.">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/poster.png">
+  <img src="docs/assets/transfer.gif" width="640" alt="Концепция BOGOM OS. Ядро из частиц переходит с компьютера в робособаку, роборуку, гуманоидного робота и аватара.">
 </picture>
+</p>
 
 ## Одна задача, разные тела
 
@@ -81,7 +83,6 @@ python3 -B BOGOM-CONNECTORS/virtual_room.py
 
 ![Робот с крыльями и короной, замок с тремя башнями, ракета с четырьмя стабилизаторами](docs/assets/text3d.png)
 
-<p align="center"><em>Три запроса к Text3D · по 65 536 частиц в каждой форме</em></p>
 
 В оболочке macOS частицы образуют видимое тело ядра. Text3D строит сетку из знакомых деталей. MOTION управляет суставами поддерживаемых форм, а INTELLIGENCE сравнивает прогноз с очередным измерением. У произвольных сборных форм движения упрощены.
 

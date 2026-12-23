@@ -6,8 +6,8 @@
 <meta name="description" content="Explore virtual bodies from BOGOM OS, an open local runtime for body adaptation and learning.">
 <meta property="og:image" content="https://bogomspb.github.io/BOGOM-OS/assets/cover.png">
 <link rel="icon" href="assets/mark.svg">
-<link rel="stylesheet" href="style.css">
-<script defer src="studio.js"></script>
+<link rel="stylesheet" href="style.css?v=2">
+<script defer src="studio.js?v=2"></script>
 <header><a class="brand" href="#top"><img src="assets/mark.svg" alt=""> BOGOM OS</a>
 <nav><a href="#experiment" data-ru="Опыт">Experiment</a><a href="#system" data-ru="Модули">Modules</a><a href="https://github.com/BogomSPB/BOGOM-OS">GitHub ↗</a></nav>
 <button id="lang" aria-label="Switch language">RU</button></header>
@@ -22,19 +22,19 @@
 </div>
 <figure>
 <canvas tabindex="0" aria-label="3D particle model. Drag or use arrow keys to rotate.">BOGOM OS</canvas>
-<div class="tool"><small id="meter" aria-live="polite">8,192 XYZ</small><div><button id="cycle" data-ru="Авто">Auto</button><button id="pause">Pause</button></div></div>
+<div class="tool"><div><button id="cycle" data-ru="Авто">Auto</button><button id="pause">Pause</button></div></div>
 <figcaption><div id="forms">
-<button data-key="computer" data-ru="ПК">PC</button>
-<button data-key="dog" data-ru="Робопёс">Robot dog</button>
-<button data-key="arm" data-ru="Рука">Arm</button>
-<button data-key="robot" data-ru="Робот">Robot</button>
-<button data-key="avatar" data-ru="Аватар">Avatar</button>
-<button data-key="bird" data-ru="Птица" aria-pressed="true">Bird</button>
-<button data-key="wolf" data-ru="Волк">Wolf</button>
-<button data-key="rocket" data-ru="Ракета">Rocket</button>
-<button data-key="castle" data-ru="Замок">Castle</button>
-<button data-key="mark" data-ru="Знак">Mark</button></div>
-<div id="task"></div><small data-ru="Поверните мышью, пальцем или стрелками">Drag or use arrow keys to rotate</small></figcaption>
+<button data-key="computer" data-name="PC" data-local="ПК" aria-label="PC"><img src="assets/computer.png" alt=""></button>
+<button data-key="dog" data-name="Robot dog" data-local="Робопёс" aria-label="Robot dog"><img src="assets/dog.png" alt=""></button>
+<button data-key="arm" data-name="Arm" data-local="Рука" aria-label="Arm"><img src="assets/arm.png" alt=""></button>
+<button data-key="robot" data-name="Robot" data-local="Робот" aria-label="Robot"><img src="assets/robot.png" alt=""></button>
+<button data-key="avatar" data-name="Avatar" data-local="Аватар" aria-label="Avatar"><img src="assets/avatar.png" alt=""></button>
+<button data-key="bird" data-name="Bird" data-local="Птица" aria-label="Bird"><img src="assets/bird.png" alt=""></button>
+<button data-key="wolf" data-name="Wolf" data-local="Волк" aria-label="Wolf"><img src="assets/wolf.png" alt=""></button>
+<button data-key="rocket" data-name="Rocket" data-local="Ракета" aria-label="Rocket"><img src="assets/rocket.png" alt=""></button>
+<button data-key="castle" data-name="Castle" data-local="Замок" aria-label="Castle"><img src="assets/castle.png" alt=""></button>
+<button data-key="mark" data-name="Mark" data-local="Знак" aria-label="Mark"><img src="assets/mark.png" alt=""></button></div>
+</figcaption>
 </figure>
 </section>
 <section id="experiment">
@@ -55,15 +55,15 @@
 <pre><code>python3 -I -B tools/check.py</code>
 <em>BOGOM OS 2.1.0-alpha.1 OK 2</em></pre>
 <a href="https://github.com/BogomSPB/BOGOM-OS/releases/tag/v2.1.0-alpha.1" data-ru="Проверить выпуск ↗">Verify release ↗</a></div></div>
-<video controls playsinline preload="none" poster="assets/cover.png" src="assets/bodies.mp4" aria-label="Particle projections across devices and virtual bodies"></video>
-<p class="fine" data-ru="Устройства и аватар — концептуальные модели. Птица и волк из геометрии оболочки, ракета и замок из Text3D. На экране по 8 192 точки из 65 536. Вращение и переходы добавлены для показа.">Devices and avatar are concept models. Bird and wolf from the desktop rigs. Rocket and castle from Text3D. Each projection samples 8,192 of 65,536 points. Rotation and transitions are presentation effects.</p>
+<video controls playsinline preload="none" poster="assets/poster.png" src="assets/bodies.mp4?v=2" aria-label="Particle projections across devices and virtual bodies"></video>
+
 </section>
 <section id="system">
 <small>03　 /　 BOGOM OS</small>
 <h2 data-ru="Как устроена система">Inside the system</h2>
 <div id="modules"></div>
 <p data-ru="В планах — физические роботы и приводы. Альфа работает внутри установленной ОС.">Physical robots and actuators are planned. This alpha runs on a host OS.</p>
-<img loading="lazy" width="1200" height="428" class="concept" src="assets/core-transfer.png" alt="Concept of one core across a computer, quadruped, arm, humanoid and avatar">
+
 </section>
 <section><small>04　 /　 OPEN SOURCE</small>
 <h2 data-ru="Проверьте на своём устройстве">Try it on your machine</h2>

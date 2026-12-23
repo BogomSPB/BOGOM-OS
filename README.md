@@ -35,10 +35,12 @@ Expected output is `BOGOM OS 2.1.0-alpha.1 OK 2`. The check restarts CORE, verif
 
 [CORE guide](CORE.md) · [Module inventory](versions.json) · [Desktop source](BOGOM-APP/presence-macos) · [Text3D](BOGOM-INTELLIGENCE/gpu/text3d)
 
+<p align="center">
 <picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/core-transfer.png">
-  <img src="docs/assets/core-transfer.gif" width="100%" alt="BOGOM OS concept. A particle core moves from a computer to a quadruped, a robot arm, a humanoid and a virtual avatar.">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/poster.png">
+  <img src="docs/assets/transfer.gif" width="640" alt="BOGOM OS concept. A particle core moves from a computer to a quadruped, a robot arm, a humanoid and a virtual avatar.">
 </picture>
+</p>
 
 ## One task, different bodies
 
@@ -73,7 +75,6 @@ We welcome robotics and simulation engineers, testers, documentation writers and
 
 ![Three Text3D point clouds showing a winged robot, a castle and a rocket](docs/assets/text3d.png)
 
-<p align="center"><em>Text3D output · 65,536 particles per shape</em></p>
 
 These projections show actual Text3D output. MOTION controls joints for supported shapes. INTELLIGENCE measures prediction errors and saves experience locally. Custom assemblies use simplified movements.
 
