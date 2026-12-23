@@ -1,8 +1,11 @@
-<p align="center">
-  <img src="docs/assets/bodies.svg" width="100%" alt="BOGOM OS — одно ядро соединяет разные устройства">
-</p>
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/core-transfer.png">
+  <img src="docs/assets/core-transfer.gif" width="100%" alt="Концепция BOGOM OS. Ядро из частиц переходит с компьютера в робособаку, роборуку, гуманоидного робота и аватара.">
+</picture>
 
 <h3 align="center">Одно ядро. Разные тела. Локальное обучение.</h3>
+
+<p align="center"><em>Концепция переноса ядра · управление физическими роботами в планах</em></p>
 
 <p align="center">
   <a href="https://github.com/BogomSPB/BOGOM-OS/releases/download/v2.1.0-alpha.1/BOGOM-OS-2.1.0-alpha.1.zip"><strong>Скачать ZIP</strong></a>　·

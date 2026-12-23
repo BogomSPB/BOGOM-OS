@@ -1,8 +1,11 @@
-<p align="center">
-  <img src="docs/assets/bodies.svg" width="100%" alt="BOGOM OS — one core connected to several devices">
-</p>
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/core-transfer.png">
+  <img src="docs/assets/core-transfer.gif" width="100%" alt="BOGOM OS concept. A particle core moves from a computer to a quadruped, a robot arm, a humanoid and a virtual avatar.">
+</picture>
 
 <h3 align="center">One core. Different bodies. On-device learning.</h3>
+
+<p align="center"><em>Concept animation · physical robot integration is planned</em></p>
 
 <p align="center">
   <a href="https://github.com/BogomSPB/BOGOM-OS/releases/download/v2.1.0-alpha.1/BOGOM-OS-2.1.0-alpha.1.zip"><strong>Download ZIP</strong></a>　·
