@@ -8,13 +8,13 @@ const tr=(a,b)=>ru?b:a;
 function mark(){
   const m=document.createElement('canvas'), g=m.getContext('2d');
   m.width=m.height=256;
-  g.drawImage($('.brand img'),0,0,256,256);
+  g.drawImage($('#wordmark'),0,101,256,54);
   const bytes=g.getImageData(0,0,256,256).data, pool=[];
   for(let i=0;i<65536;i++) if(bytes[4*i+3]>128) pool.push(i);
   if(!pool.length) throw Error('mark');
   return Array.from({length:8192},(_,i)=>{
     const p=pool[i*1999%pool.length];
-    return [(p%256-128)*10,(128-(p>>8))*10,((i*137)%310)-155];
+    return [(p%256-128)*11.5,(128-(p>>8))*11.5,((i*137)%110)-55];
   });
 }
 const order=['mark','computer','dog','arm','robot','avatar','bird','wolf','rocket','castle'];
@@ -27,7 +27,7 @@ function select(k){
   key=k;nextTime=performance.now()+4900;cycleLabel();
   start=points.map(p=>p.slice()); target=data[key];t0=performance.now();
   if(!points.length||paused)points=target.map(p=>p.slice());
-  angle=key==='mark'?-.22:key==='dog'?-.6:key==='bird'?-.43:-.36;tilt=key==='bird'?1.28:key==='mark'?0:.16;
+  angle=key==='mark'?-.10:key==='dog'?-.6:key==='bird'?-.43:-.36;tilt=key==='bird'?1.28:key==='mark'?0:.16;
   for(const b of document.querySelectorAll('[data-key]'))b.setAttribute('aria-pressed',String(b.dataset.key===key));
   wake();
 }
@@ -38,7 +38,7 @@ function frame(now){
   if(auto&&!paused&&!drag&&now>=nextTime)select(order[(order.indexOf(key)+1)%order.length]);
   if(!paused&&!drag)angle+=Math.min(50,now-last)*(auto ? .000138 : .00025);
   last=now;
-  const yaw=auto&&key==="mark"?angle*.46:angle;
+  const yaw=auto&&key==="mark"?Math.sin(angle)*.27:angle;
   const c=Math.cos(yaw),s=Math.sin(yaw),u=Math.cos(tilt),v=Math.sin(tilt);
   const t=paused?1:Math.min(1,Math.max(0,(now-t0)/820)),q=t*t*(3-2*t);
   ctx.clearRect(0,0,w,h);
@@ -121,6 +121,6 @@ function translate(){
 }
 $('#lang').onclick=()=>{ru=!ru;translate();history.replaceState(null,'',location.pathname+(ru?'?lang=ru':'')+location.hash)};
 translate();
-Promise.all([fetch('assets/forms.json').then(r=>r.json()),$('.brand img').decode()]).then(([forms])=>{
+Promise.all([fetch('assets/forms.json').then(r=>r.json()),$('#wordmark').decode()]).then(([forms])=>{
   data=forms;data.mark=mark();select('mark');translate();
 }).catch(()=>{$('#forms').hidden=true;canvas.style.background='center / contain no-repeat url(assets/poster.png)'});

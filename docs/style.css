@@ -7,8 +7,7 @@ button:hover,a:hover,em,[aria-pressed=true]{color:var(--acid);font-style:normal}
 header,nav,.actions,.tool,.brand,#forms,.row{display:flex;align-items:center;gap:26px}
 header,.tool,.row{justify-content:space-between}
 header{height:82px;border-bottom:1px solid var(--line);font-size:15px}
-.brand{font-size:22px;letter-spacing:-.05em;gap:9px;font-weight:700}
-.brand img{width:37px;filter:brightness(0) saturate(100%) invert(94%) sepia(75%) saturate(678%) hue-rotate(15deg)}
+.brand{font-size:22px;color:var(--acid);letter-spacing:-.025em;font-weight:700}
 nav{margin-left:auto}#lang{border:1px solid #515953;padding:4px 11px}
 section{padding:80px 0;border-bottom:1px solid var(--line)}
 .hero,.split{display:grid;grid-template-columns:47% 53%;align-items:center}
@@ -42,7 +41,7 @@ video,.concept{width:100%;height:auto;display:block}
 .row span{width:26%;color:var(--muted)}.row a{font-weight:500}
 footer{padding:34px 0}
 @media(max-width:780px){
-header{height:65px;gap:12px}.brand{font-size:18px}.brand img{width:29px}nav a:not(:last-child){display:none}
+header{height:65px;gap:12px}.brand{font-size:18px}nav a:not(:last-child){display:none}
 .hero,.split{display:block}.hero{padding:40px 0}section{padding:48px 0}
 h1,html[lang=ru] h1{font-size:12vw;margin:21px 0}.copy p{margin:15px 0 24px}
 figure{margin-top:34px}#forms{gap:0}#forms button{padding:10px 6px;font-size:13px}
