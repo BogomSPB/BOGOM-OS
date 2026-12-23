@@ -28,3 +28,9 @@
 We welcome first-time contributors. Try the [offline check](https://github.com/BogomSPB/BOGOM-OS/issues/1) or [write a headless geometry test](https://github.com/BogomSPB/BOGOM-OS/issues/2). You can comment in English or Russian.
 
 Branch from `main` in your fork. Run `python3 -I -B tools/check.py` and the affected tests. Include the expected behavior, reproduction steps and limitations in your pull request. Keep CORE offline and profile-free. Use synthetic examples and project-owned models only. Exclude private information, credentials and local state. Contributions must be compatible with [AGPL-3.0-only](LICENSE).
+
+[Roadmap · План](ROADMAP.md) · [Community · Общение](CODE_OF_CONDUCT.md) · [Private reporting · Безопасность](SECURITY.md) · [Discussions](https://github.com/BogomSPB/BOGOM-OS/discussions)
+
+Перед отправкой проверьте индексированные файлы командой `python3 -I -B tools/public_check.py`. Для проверки состава скачанного ZIP укажите его путь аргументом. Проверка ищет известные признаки приватных данных и не заменяет просмотр изменений.
+
+Run `python3 -I -B tools/public_check.py` after staging changes. Pass a release ZIP as its argument to inspect that archive instead. Review the diff manually too. To regenerate the web sample, run `python3 -I -B tools/showcase.py`.

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BOGOM OS — One core. Many bodies.</title>
+<meta name="description" content="Explore virtual bodies from BOGOM OS, an open local runtime for body adaptation and learning.">
+<meta property="og:image" content="https://bogomspb.github.io/BOGOM-OS/assets/cover.png">
+<link rel="icon" href="assets/mark.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="studio.js"></script>
+<header><a class="brand" href="#top"><img src="assets/mark.svg" alt=""> BOGOM OS</a>
+<nav><a href="#experiment" data-ru="Опыт">Experiment</a><a href="#system" data-ru="Модули">Modules</a><a href="https://github.com/BogomSPB/BOGOM-OS">GitHub ↗</a></nav>
+<button id="lang" aria-label="Switch language">RU</button></header>
+<main id="top">
+<section class="hero">
+<div class="copy">
+<small>BOGOM OS　 /　 2.1.0–ALPHA.1</small>
+<h1><span data-ru="Одно ядро.">One core.</span><br><em data-ru="Разные тела.">Many bodies.</em></h1>
+<p data-ru="Локальное ядро учится на собственных наблюдениях. При смене виртуального тела оно заново проверяет, что видит и чем может управлять.">A local core learns from observations. When its virtual body changes, it checks what it can sense and control again.</p>
+<div class="actions"><a class="primary" href="https://github.com/BogomSPB/BOGOM-OS/releases/download/v2.1.0-alpha.1/BOGOM-OS-2.1.0-alpha.1.zip" data-ru="Исходный код ↓">Get source ↓</a>
+<a href="#start" data-ru="Первый запуск">Quick start</a></div>
+</div>
+<figure>
+<canvas tabindex="0" aria-label="3D particle model. Drag or use arrow keys to rotate.">BOGOM OS</canvas>
+<div class="tool"><small id="meter" aria-live="polite">8,192 XYZ</small><div><button id="cycle" data-ru="Авто">Auto</button><button id="pause">Pause</button></div></div>
+<figcaption><div id="forms">
+<button data-key="computer" data-ru="ПК">PC</button>
+<button data-key="dog" data-ru="Робопёс">Robot dog</button>
+<button data-key="arm" data-ru="Рука">Arm</button>
+<button data-key="robot" data-ru="Робот">Robot</button>
+<button data-key="avatar" data-ru="Аватар">Avatar</button>
+<button data-key="bird" data-ru="Птица" aria-pressed="true">Bird</button>
+<button data-key="wolf" data-ru="Волк">Wolf</button>
+<button data-key="rocket" data-ru="Ракета">Rocket</button>
+<button data-key="castle" data-ru="Замок">Castle</button>
+<button data-key="mark" data-ru="Знак">Mark</button></div>
+<div id="task"></div><small data-ru="Поверните мышью, пальцем или стрелками">Drag or use arrow keys to rotate</small></figcaption>
+</figure>
+</section>
+<section id="experiment">
+<small>01　 /　 <span data-ru="ЗАПИСЬ СИМУЛЯЦИИ">SIMULATION REPLAY</span></small>
+<div class="split"><h2 data-ru="Почему ядро остановилось?">Why did it stop?</h2>
+<div><p data-ru="В очереди три поворота. После второго меняется тело. Последнюю команду нельзя переносить на новое устройство без проверки.">Three turns are queued. After two, the body changes. The remaining command belongs to the previous body.</p>
+<button id="replay" class="primary" data-ru="Повторить опыт ↻">Replay trace ↻</button></div></div>
+<ol id="trace" aria-live="polite"></ol>
+<p class="fine" data-ru="Воспроизведение результата virtual_room.py. После перезапуска local_core.py восстановил подтверждение операции. Роботы не подключены.">Recorded output from virtual_room.py. In a separate restart check, local_core.py restored the operation receipt. No robots are connected.</p>
+<div class="split learning"><h2 data-ru="Чему научилось ядро?">What did it learn?</h2>
+<div><p data-ru="Мы повторяли 13 значений ширины виртуального облака и считали точные прогнозы. После перезапуска сохранились история оценок и буфер примеров. Этот тест измеряет только повторяющуюся последовательность.">We cycled through 13 particle cloud widths and counted correct predictions. Scores and buffered examples survived a restart. This test measures one repeating sequence only.</p>
+<div id="scores"></div><a href="https://github.com/BogomSPB/BOGOM-OS/blob/main/tools/learning_demo.py" data-ru="Воспроизвести на C++17 ↗">Reproduce with C++17 ↗</a></div></div>
+</section>
+<section id="start">
+<small>02　 /　 CORE</small>
+<div class="split"><h2 data-ru="Запуск без сети">Run offline</h2><div>
+<p data-ru="Распакуйте исходники на macOS или Linux. В каталоге BOGOM-OS с CPython 3.12 выполните команду. Проверка использует временную память и не требует аккаунта.">Unzip the source on macOS or Linux. In BOGOM-OS with CPython 3.12, run the command below. The check uses temporary storage and needs no account.</p>
+<pre><code>python3 -I -B tools/check.py</code>
+<em>BOGOM OS 2.1.0-alpha.1 OK 2</em></pre>
+<a href="https://github.com/BogomSPB/BOGOM-OS/releases/tag/v2.1.0-alpha.1" data-ru="Проверить выпуск ↗">Verify release ↗</a></div></div>
+<video controls playsinline preload="none" poster="assets/cover.png" src="assets/bodies.mp4" aria-label="Particle projections across devices and virtual bodies"></video>
+<p class="fine" data-ru="Устройства и аватар — концептуальные модели. Птица и волк из геометрии оболочки, ракета и замок из Text3D. На экране по 8 192 точки из 65 536. Вращение и переходы добавлены для показа.">Devices and avatar are concept models. Bird and wolf from the desktop rigs. Rocket and castle from Text3D. Each projection samples 8,192 of 65,536 points. Rotation and transitions are presentation effects.</p>
+</section>
+<section id="system">
+<small>03　 /　 BOGOM OS</small>
+<h2 data-ru="Как устроена система">Inside the system</h2>
+<div id="modules"></div>
+<p data-ru="В планах — физические роботы и приводы. Альфа работает внутри установленной ОС.">Physical robots and actuators are planned. This alpha runs on a host OS.</p>
+<img loading="lazy" width="1200" height="428" class="concept" src="assets/core-transfer.png" alt="Concept of one core across a computer, quadruped, arm, humanoid and avatar">
+</section>
+<section><small>04　 /　 OPEN SOURCE</small>
+<h2 data-ru="Проверьте на своём устройстве">Try it on your machine</h2>
+<div class="actions"><a class="primary" href="https://github.com/BogomSPB/BOGOM-OS/issues/1" data-ru="Сообщить результат ↗">Report a run ↗</a><a href="https://github.com/BogomSPB/BOGOM-OS/issues" data-ru="Задачи">Open tasks</a><a href="https://github.com/BogomSPB/BOGOM-OS/discussions" data-ru="Обсуждения">Discussions</a></div></section>
+</main>
+<footer>BOGOM OS　 /　 Andrey Kuznetsov　 ·　 <a href="https://github.com/BogomSPB/BOGOM-OS/blob/main/LICENSE">AGPL-3.0-only</a>　 ·　 <a href="https://github.com/BogomSPB/BOGOM-OS/blob/main/tools/showcase.py">Demo source</a></footer>
+</html>

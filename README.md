@@ -1,132 +1,95 @@
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/core-transfer.png">
-  <img src="docs/assets/core-transfer.gif" width="100%" alt="Концепция BOGOM OS. Ядро из частиц переходит с компьютера в робособаку, роборуку, гуманоидного робота и аватара.">
-</picture>
+[![BOGOM OS • One core. Many bodies.](docs/assets/cover.png)](https://bogomspb.github.io/BOGOM-OS/)
 
-<h3 align="center">Одно ядро. Разные тела. Локальное обучение.</h3>
-
-<p align="center"><em>Концепция переноса ядра · управление физическими роботами в планах</em></p>
+<p align="center"><a href="https://bogomspb.github.io/BOGOM-OS/"><strong>Explore the 3D demo</strong></a>　·　<a href="https://github.com/BogomSPB/BOGOM-OS/discussions">Discussions</a>　·　<a href="ROADMAP.md">Roadmap</a></p>
 
 <p align="center">
-  <a href="https://github.com/BogomSPB/BOGOM-OS/releases/download/v2.1.0-alpha.1/BOGOM-OS-2.1.0-alpha.1.zip"><strong>Скачать ZIP</strong></a>　·
-  <a href="https://github.com/BogomSPB/BOGOM-OS/releases/tag/v2.1.0-alpha.1">Выпуск 2.1.0-alpha.1</a>　·
-  <a href="README.en.md">English</a>　·
-  <a href="CONTRIBUTING.md"><strong>Присоединиться</strong></a>　·
+  <a href="https://github.com/BogomSPB/BOGOM-OS/releases/download/v2.1.0-alpha.1/BOGOM-OS-2.1.0-alpha.1.zip"><strong>Download ZIP</strong></a>　·
+  <a href="https://github.com/BogomSPB/BOGOM-OS/releases/tag/v2.1.0-alpha.1">Release 2.1.0-alpha.1</a>　·
+  <a href="README.ru.md">Русский</a>　·
+  <a href="CONTRIBUTING.md"><strong>Contribute</strong></a>　·
   <a href="LICENSE">AGPL-3.0-only</a>
 </p>
 
-**BOGOM OS** — открытая платформа для работы одного ядра с разными телами и устройствами. Наша цель — дать ядру возможность выяснить, что оно видит, чем может управлять и как проверить результат действия после смены тела.
+[![CORE tests](https://github.com/BogomSPB/BOGOM-OS/actions/workflows/check.yml/badge.svg)](https://github.com/BogomSPB/BOGOM-OS/actions/workflows/check.yml) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
+
+**BOGOM OS** is an open platform for one local core to work across devices and virtual bodies. The core needs to track what it can sense, what it can control and how to verify the result each time it changes bodies.
 
 > [!NOTE]
-> **Альфа для разработчиков.** Сегодня можно проверить смену виртуального тела и обнаружение интерфейсов компьютера. Подключение физических роботов — следующий этап. Для запуска нужен установленный хост.
+> **Developer alpha.** You can reproduce a virtual handoff and inspect host interfaces. Physical robot integration is planned. The source release requires an existing host OS.
 
-## Одна задача, разные тела
+### Three commands. Two turns. One stop.
 
-Представьте команду **«Найди чашку и покажи, где она»**. Ядру нужно различать, кто видел чашку, в какой среде и как давно. Дальнейшие действия зависят от того, какие возможности доступны сейчас.
+CORE confirms two turns in a virtual room. When the body changes, the last command stays pending. [Replay the trace](https://bogomspb.github.io/BOGOM-OS/#experiment) · [Read the connector](BOGOM-CONNECTORS/virtual_room.py)
 
-| Тело или устройство | Как выглядело бы действие | Что доступно сегодня |
-| --- | --- | --- |
-| Виртуальный персонаж | Повернуться к столу, указать на чашку | [Повороты и подтверждение результата в виртуальной комнате](BOGOM-CONNECTORS/virtual_room.py) |
-| Камера и датчики | Получить изображение и расстояние | [Обнаружение интерфейсов](BOGOM-CORE/v2/auto_adapt_boot.py) и проверка формата на тестовом кадре |
-| Гуманоидный робот | Согласовать направление взгляда, позу и жест | Планируем интеграцию |
-| Роботизированная рука | Подвести захват к предмету с учётом границ движения | Планируем интеграцию |
-| Робособака | Подойти к столу и выбрать ракурс для осмотра | Планируем интеграцию |
+We build our own models. CORE runs offline without a profile. The [learning example](tools/learning_demo.py) on main uses C++17 and checks that experience survives a restart on a repeating synthetic signal.
 
-Это пример проектируемого поведения. Самостоятельный поиск чашки в реальной комнате пока не реализован.
+## Run the offline check
 
-## Проверьте смену тела за минуту
+Unzip the release and open the `BOGOM-OS` directory. On macOS or Linux with CPython 3.12, run
 
-После распаковки архива из корня проекта на macOS или Linux с CPython 3.12 выполните
+```sh
+python3 -I -B tools/check.py
+```
+
+Expected output is `BOGOM OS 2.1.0-alpha.1 OK 2`. The check restarts CORE, verifies a stored result and performs two steps in a virtual room. It uses temporary storage and requires no account or network access.
+
+[CORE guide](CORE.md) · [Module inventory](versions.json) · [Desktop source](BOGOM-APP/presence-macos) · [Text3D](BOGOM-INTELLIGENCE/gpu/text3d)
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/core-transfer.png">
+  <img src="docs/assets/core-transfer.gif" width="100%" alt="BOGOM OS concept. A particle core moves from a computer to a quadruped, a robot arm, a humanoid and a virtual avatar.">
+</picture>
+
+## One task, different bodies
+
+Imagine asking **“Find the cup and show me where it is.”** A virtual character could point to a table, a humanoid could coordinate gaze and gesture, a robot arm could position its gripper, and a quadruped could approach for a better view. These are design scenarios. Real-world cup search and hardware actuation are future work.
+
+| Available now | What to inspect |
+| --- | --- |
+| [CORE](BOGOM-CORE/v2/body_diaries.py) | Which body observed an object, in which world and when |
+| [ADAPT](BOGOM-CORE/v2/auto_adapt_boot.py) | Host interfaces and possible local connections |
+| [CONNECTORS](BOGOM-CONNECTORS/virtual_room.py) | Confirmed turns and the stop on a change of virtual body |
+
+## Try a body handoff
+
+From the repository root with CPython 3.12 on macOS or Linux, run
 
 ```sh
 python3 -B BOGOM-CORE/v2/body_adapt_demo.py
 python3 -B BOGOM-CONNECTORS/virtual_room.py
 ```
 
-**Первый опыт** показывает, как ядро различает квартиру робота-пылесоса и комнату аватара. Наблюдение «чашка на виртуальном столе» остаётся привязано к своему миру. При возвращении аватара сравните `return_before_read` и `return_after_read`. Только после повторной проверки тестовой камеры поле `fixture_frame_verified` меняется с `false` на `true`.
+The first simulation switches between a vacuum robot and a virtual avatar. A cup on the virtual desk stays associated with that world. Compare `return_before_read` and `return_after_read`. The avatar must verify the simulated camera again before `fixture_frame_verified` becomes true.
 
-**Второй опыт** показывает границу управления. После двух подтверждённых поворотов тело меняется. Ядро останавливает последовательность с результатом `body_changed`. Последняя команда `right` остаётся невыполненной. Оба опыта идут в симуляции без обращения к приводам.
+The second simulation confirms two turns, stops with `body_changed` and leaves one `right` command pending. Neither demonstration requires a physical robot.
 
-## Ищем участников
+## Join us
 
-**Проверить запуск можно без опыта программирования.** Ищем разработчиков симуляторов, специалистов по робототехнике, датчикам и кинематике. Нам также интересны разработчики Python, C++, Swift и Metal, специалисты по трёхмерной графике, тестированию и доступности интерфейсов. Выберите первый шаг и расскажите о результате на русском или английском.
+We welcome robotics and simulation engineers, testers, documentation writers and contributors working with Python, C++, Swift, Metal, accessibility or 3D geometry. You can start without writing code.
 
-[Проверить CORE на своём компьютере](https://github.com/BogomSPB/BOGOM-OS/issues/1) · [Написать тест Text3D](https://github.com/BogomSPB/BOGOM-OS/issues/2) · [Как предложить изменение](CONTRIBUTING.md)
+[Try CORE on your machine](https://github.com/BogomSPB/BOGOM-OS/issues/1) · [Write a Text3D test](https://github.com/BogomSPB/BOGOM-OS/issues/2) · [Contribution guide](CONTRIBUTING.md)
 
-## Первый запуск
+## The desktop as a virtual body
 
-Распакуйте ZIP и откройте каталог `BOGOM-OS` в терминале. На macOS или Linux с CPython 3.12 выполните
+![Three Text3D point clouds showing a winged robot, a castle and a rocket](docs/assets/text3d.png)
 
-```sh
-python3 -I -B tools/check.py
-```
+<p align="center"><em>Text3D output · 65,536 particles per shape</em></p>
 
-```text
-BOGOM OS 2.1.0-alpha.1 OK 2
-```
+These projections show actual Text3D output. MOTION controls joints for supported shapes. INTELLIGENCE measures prediction errors and saves experience locally. Custom assemblies use simplified movements.
 
-Последняя цифра показывает число выполненных шагов в виртуальной комнате. Проверка также перезапускает ядро и восстанавливает результат операции. Всё происходит во временном каталоге, без профиля, сети и установки системных служб.
+## Build and test
 
-[Как устроен запуск CORE](CORE.ru.md) · [Проверить подпись и архив](https://github.com/BogomSPB/BOGOM-OS/releases/tag/v2.1.0-alpha.1)
+The [release README](https://github.com/BogomSPB/BOGOM-OS/blob/v2.1.0-alpha.1/README.md) includes the shell commands for both test suites and the desktop build. Local learning tests require C++17. The desktop requires macOS 14+, Metal and Xcode Command Line Tools.
 
-## Рабочий стол как виртуальное тело
+Text3D uses a limited vocabulary. Try `Стань птицей` to switch to a bird and `Вернись` to return to the particle cloud. Free-form voice conversations, physical actuator control and network sync are outside this release.
 
-![Робот с крыльями и короной, замок с тремя башнями, ракета с четырьмя стабилизаторами](docs/assets/text3d.png)
+## Verify the download
 
-<p align="center"><em>Три запроса к Text3D · 27, 9 и 12 деталей · по 65 536 частиц в каждой форме</em></p>
-
-В оболочке macOS частицы образуют видимое тело ядра. Text3D строит сетку из знакомых деталей. MOTION управляет суставами поддерживаемых форм, а INTELLIGENCE сравнивает прогноз с очередным измерением. У произвольных сборных форм движения упрощены.
-
-| В чате рабочего стола | Что происходит |
-| --- | --- |
-| `Стань птицей` | Частицы собираются в виртуальное тело с управляемыми крыльями. |
-| `Создай робота с двумя крыльями и короной` | Text3D разбирает знакомые слова и собирает форму из деталей. |
-| `Добавь две антенны` | Меняется текущая конструкция. |
-| `Покажи интеллект` | Ядро показывает статистику прогнозов размера облака и нагрузки. |
-| `Вернись` | На рабочий стол возвращается исходное облако частиц. |
-
-## Карта проекта
-
-| Направление | Исходный код |
-| --- | --- |
-| Запуск и подключение устройств | [CORE](BOGOM-CORE/v2) · [ADAPT](BOGOM-ADAPT) · [CONNECTORS](BOGOM-CONNECTORS) · [PACKAGES](BOGOM-PACKAGES) |
-| Наблюдение и опыт | [INTELLIGENCE](BOGOM-INTELLIGENCE) · [MEMORY](BOGOM-MEMORY) |
-| Виртуальное тело | [Desktop](BOGOM-APP/presence-macos) · [MOTION](BOGOM-MOTION) · [Text3D](BOGOM-INTELLIGENCE/gpu/text3d) |
-| Обработка сигналов | [VISION](BOGOM-VISION) · [VOICE](BOGOM-VOICE) · [TOUCH](BOGOM-TOUCH) |
-| Команды и действия | [TEXT](BOGOM-TEXT) · [LOGIC](BOGOM-LOGIC) · [SKILLS](BOGOM-SKILLS) |
-
-Все модули используют [общий номер выпуска](versions.json). Локальный опыт сохраняется отдельно от параметров Text3D. Модель понимает ограниченный словарь. Свободный голосовой диалог, физические приводы и сетевая синхронизация пока недоступны.
-
-## Сборка и тесты
-
-<details>
-<summary><strong>Ядро, локальное обучение и TOUCH</strong></summary>
-
-Для тестов локального обучения нужен компилятор C++17. NumPy требуется для дополнительной проверки числовых типов TOUCH и обработки аудиопримеров.
-
-```sh
-python3 -I -B -m unittest discover -s tests
-python3 -I -B -m unittest discover -s BOGOM-TOUCH
-```
-
-</details>
-
-<details>
-<summary><strong>Рабочий стол · macOS 14+, Metal, Xcode Command Line Tools</strong></summary>
-
-Выполните из корня проекта. Приложение и тестовые сцены сохранятся во временном каталоге. Проверки используют отдельную память.
-
-```sh
-root="$PWD"
-work=$(mktemp -d)
-bash BOGOM-APP/presence-macos/build.sh "$work/BOGOM.app"
-cd "$work"
-python3 -I -B "$root/tools/macos/test_bundle.py" "$work/BOGOM.app"
-python3 -I -B "$root/tools/macos/test_shapes.py" "$work/BOGOM.app"
-```
-
-</details>
+Download [SHA256SUMS](https://github.com/BogomSPB/BOGOM-OS/releases/download/v2.1.0-alpha.1/SHA256SUMS) alongside the named ZIP and run `shasum -a 256 -c SHA256SUMS`. Compare the digest with the signed Git tag message. GitHub's automatic source archives use different packaging.
 
 ---
 
-**Андрей Кузнецов (Bogom)**　·　[Лицензия](LICENSE)　·　[Сообщить об ошибке](https://github.com/BogomSPB/BOGOM-OS/issues)
+**Andrey Kuznetsov (Bogom)**　·　[License](LICENSE)　·　[Report an issue](https://github.com/BogomSPB/BOGOM-OS/issues)
+
+
+[14 modules](versions.json) · [Video](https://bogomspb.github.io/BOGOM-OS/assets/bodies.mp4) · [Simulation](https://github.com/BogomSPB/BOGOM-OS/labels/simulation) · [Hardware](https://github.com/BogomSPB/BOGOM-OS/issues/14)
