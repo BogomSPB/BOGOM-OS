@@ -5,9 +5,10 @@
 <h3 align="center">One core. Different bodies. On-device learning.</h3>
 
 <p align="center">
-  <a href="https://github.com/BogomSPB/BOGOM-OS/releases/download/v2.1.0-alpha.1/BOGOM-OS-2.1.0-alpha.1.zip"><strong>Download ZIP</strong></a>　·　
-  <a href="https://github.com/BogomSPB/BOGOM-OS/releases/tag/v2.1.0-alpha.1">Release 2.1.0-alpha.1</a>　·　
-  <a href="README.md">Русский</a>　·　
+  <a href="https://github.com/BogomSPB/BOGOM-OS/releases/download/v2.1.0-alpha.1/BOGOM-OS-2.1.0-alpha.1.zip"><strong>Download ZIP</strong></a>　·
+  <a href="https://github.com/BogomSPB/BOGOM-OS/releases/tag/v2.1.0-alpha.1">Release 2.1.0-alpha.1</a>　·
+  <a href="README.md">Русский</a>　·
+  <a href="CONTRIBUTING.md"><strong>Contribute</strong></a>　·
   <a href="LICENSE">AGPL-3.0-only</a>
 </p>
 
@@ -15,6 +16,26 @@
 
 > [!NOTE]
 > **Developer alpha.** The source archive includes Text3D weights. An existing host OS is required. There is no bootable image yet.
+
+![Three Text3D point clouds showing a winged robot, a castle and a rocket](docs/assets/text3d.png)
+
+<p align="center"><em>Text3D output · 27, 9 and 12 parts · 65,536 particles per shape</em></p>
+
+## Why BOGOM OS?
+
+What can a creature keep from learning to fly when it switches to a body with legs? Our goal is to preserve useful experience across bodies. The desktop lets us test individual steps today. General skill transfer remains an open problem.
+
+**Build.** Text3D turns familiar words and spatial relations into a mesh. The illustration shows projections of the actual particle clouds sampled from those meshes.
+
+**Move.** MOTION controls virtual joints for supported bodies. Custom assemblies use simplified movements.
+
+**Learn.** INTELLIGENCE predicts changes before observing the next frame and saves local experience separately from the supplied model weights.
+
+## Join us
+
+We welcome testers, documentation writers and contributors working with Python, C++, Swift, Metal, accessibility or 3D geometry. You can start without writing code.
+
+[Try CORE on your machine](https://github.com/BogomSPB/BOGOM-OS/issues/1) · [Write a Text3D test](https://github.com/BogomSPB/BOGOM-OS/issues/2) · [Contribution guide](CONTRIBUTING.md)
 
 ## Run the offline check
 
