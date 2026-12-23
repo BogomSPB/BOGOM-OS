@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="510" viewBox="0 0 1400 510">
+<title>BOGOM OS · Architecture concept</title>
+<desc>One core connects an avatar, sensors, a humanoid, an arm and a quadruped. Physical robot integration is planned.</desc>
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#08111f"/><stop offset="1" stop-color="#112337"/></linearGradient>
+<linearGradient id="shell" x2=".82" y2="1"><stop stop-color="#f6fcff"/><stop offset=".48" stop-color="#bbd6e4"/><stop offset="1" stop-color="#537a96"/></linearGradient>
+<radialGradient id="light"><stop stop-color="#2fffd2" stop-opacity=".18"/><stop offset="1" stop-color="#2fffd2" stop-opacity="0"/></radialGradient>
+<pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#699db8" opacity=".22"/></pattern>
+<g id="joint"><circle r="13" fill="#122738" stroke="#799db6" stroke-width="3"/><circle r="6" fill="#23506b" stroke="#65ffe1" stroke-width="2"/></g>
+<g id="leg"><path d="M0 0L25 37 2 82" stroke="#081625" stroke-width="15" fill="none"/><path d="M-5 0L7 -6 33 33 20 41Z" fill="url(#shell)"/><use href="#joint"/><use href="#joint" x="25" y="37" transform="translate(6 9) scale(.76)"/><path d="M24 50L8 76" stroke="#99b8ce" stroke-width="5"/><path d="M-5 83H10" stroke="#8fdde0" stroke-width="7"/></g>
+<g id="half">
+<path d="M-12 5L-44 27 -57 66 M-17 98L-23 142 -26 183" fill="none" stroke="#08121e" stroke-width="17"/>
+<path d="M-27 4L-44 6 -51 24 -34 26Z M-39 37L-53 34 -64 60 -49 64Z M-7 99L-30 98 -32 127 -14 136Z M-15 148L-33 146 -32 180 -21 180Z" fill="url(#shell)"/>
+<path d="M-37 183H-20L-18 191H-43Z M-52 66L-64 63 -67 77 -60 86 -54 83Z" fill="#6a90a9"/>
+<circle cx="-24" cy="141" r="6" fill="#253b54" stroke="#83efd9"/>
+</g></defs>
+<rect width="1400" height="510" rx="26" fill="url(#sky)"/><rect width="1400" height="510" rx="26" fill="url(#grid)"/>
+<ellipse cx="700" cy="86" rx="480" ry="260" fill="url(#light)"/>
+<g font-family="Helvetica,Arial,sans-serif" text-anchor="middle" stroke-linejoin="round" stroke-linecap="round">
+<text x="700" y="85" fill="#f3faff" font-size="75" font-weight="700" letter-spacing="-3">BOGOM <tspan fill="#6af4ce">OS</tspan></text>
+<text x="700" y="123" font-size="17" letter-spacing="5" fill="#9dc7d7">CORE  /  ADAPT  /  CONNECTORS</text>
+<path d="M700 143V165H160V190 M430 165V190" fill="none" stroke="#62f3d4" stroke-width="2"/>
+<path d="M700 165V190 M700 165H1240V190 M970 165V190" fill="none" stroke="#79a2c3" stroke-width="2" stroke-dasharray="5 6"/>
+<circle cx="160" cy="191" r="4" fill="#6cf7d2"/><ellipse cx="160" cy="391" rx="87" ry="9" stroke="#345169" fill="#0c1a29"/><text x="160" y="444" font-size="24" font-weight="700" fill="#edf8ff">AVATAR</text><text x="160" y="476" font-size="15" letter-spacing="2" fill="#6cf7d2">SIMULATION</text><circle cx="430" cy="191" r="4" fill="#6cf7d2"/><ellipse cx="430" cy="391" rx="87" ry="9" stroke="#345169" fill="#0c1a29"/><text x="430" y="444" font-size="24" font-weight="700" fill="#edf8ff">SENSORS</text><text x="430" y="476" font-size="15" letter-spacing="2" fill="#6cf7d2">DISCOVERY</text><circle cx="700" cy="191" r="4" fill="#a7c7df"/><ellipse cx="700" cy="391" rx="87" ry="9" stroke="#345169" fill="#0c1a29"/><text x="700" y="444" font-size="24" font-weight="700" fill="#edf8ff">HUMANOID</text><text x="700" y="476" font-size="15" letter-spacing="2" fill="#a7c7df">PLANNED</text><circle cx="970" cy="191" r="4" fill="#a7c7df"/><ellipse cx="970" cy="391" rx="87" ry="9" stroke="#345169" fill="#0c1a29"/><text x="970" y="444" font-size="24" font-weight="700" fill="#edf8ff">ROBOT ARM</text><text x="970" y="476" font-size="15" letter-spacing="2" fill="#a7c7df">PLANNED</text><circle cx="1240" cy="191" r="4" fill="#a7c7df"/><ellipse cx="1240" cy="391" rx="87" ry="9" stroke="#345169" fill="#0c1a29"/><text x="1240" y="444" font-size="24" font-weight="700" fill="#edf8ff">QUADRUPED</text><text x="1240" y="476" font-size="15" letter-spacing="2" fill="#a7c7df">PLANNED</text>
+<g transform="translate(160 297)" stroke="#77fadd" stroke-width="2">
+<path d="M-79 71L-71 34 -34 17 -16 8 -33 -11 -40 -52 -20 -74 17 -78 39 -56 35 -13 17 9 37 19 75 37 81 70 0 90Z" fill="#154153"/>
+<path d="M-40 -52L-10 -64 16 -49 39 -56M-33 -11L-18 -26 -40 -52M-18 -26L0 -16 16 -49 35 -13 0 -16 17 9 -16 8 -18 -26 -10 -64M-16 8L0 33 17 9M-34 17L0 33 37 19 39 61 0 90 -40 60 -34 17M-79 71L-40 60 -71 34M-40 60L0 33 39 61 75 37M39 61L81 70" fill="none" stroke-width="1.4"/>
+<path d="M-23 -37L-11 -34 M12 -34L23 -37" stroke-width="4"/>
+<path d="M-86 -43H-62M-98 -28H-79M-82 -12H-49M-76 6H-66M52 -36H75M68 -21H91" stroke-width="3"/></g>
+<g transform="translate(430 292)">
+<path d="M0 0V77M-43 92H43" stroke="#56758d" stroke-width="17"/>
+<rect x="-74" y="-35" width="148" height="77" rx="23" fill="url(#shell)"/>
+<rect x="-66" y="-28" width="132" height="57" rx="18" fill="#0c1b2b"/>
+<circle cx="-21" r="23" fill="#243f54" stroke="#6b8ba3" stroke-width="3"/><circle cx="-21" r="14" fill="#091824" stroke="#7cfbe0" stroke-width="2"/>
+<circle cx="-25" cy="-4" r="5" fill="#8fc8e7"/><circle cx="30" cy="-5" r="6" fill="#72fad8"/><circle cx="46" cy="-5" r="4" fill="#42697c"/>
+<path d="M-39 -54Q0 -85 39 -54M-21 -48Q0 -63 21 -48" fill="none" stroke="#67e4d8" stroke-width="3"/></g>
+<g transform="translate(700 242) scale(.78)">
+<use href="#half"/><use href="#half" transform="scale(-1 1)"/>
+<rect x="-22" y="-47" width="44" height="44" rx="16" fill="url(#shell)"/>
+<rect x="-20" y="-34" width="40" height="17" rx="7" fill="#0c1a2e"/>
+<path d="M-12 -26H-6M6 -26H12" stroke="#63ffe3" stroke-width="4"/>
+<path d="M-21 25H21L15 69H-15Z" fill="#34516a"/><path d="M-24 0H24L35 13 23 43 0 52 -23 43 -35 13Z M-22 70H22L28 90 0 106 -28 90Z" fill="url(#shell)"/>
+<path d="M-17 54H17M-16 62H16M-14 15L0 24 14 15" stroke="#142c44" stroke-width="5" fill="none"/><circle cy="25" r="4" fill="#63ffde"/></g>
+<g transform="translate(970 385)">
+<path d="M-84 0H14L0 -22H-71Z" fill="url(#shell)"/>
+<path d="M-36 -30L-71 -119 35 -140 78 -96" stroke="#08121e" stroke-width="26" fill="none"/>
+<path d="M-53 -28L-84 -111 -57 -122 -21 -37Z M-65 -134L30 -153 38 -129 -60 -105Z M45 -145L89 -101 70 -91 26 -132Z" fill="url(#shell)"/>
+<g transform="translate(-36 -33) scale(1.7)"><use href="#joint"/></g><g transform="translate(-70 -120) scale(1.5)"><use href="#joint"/></g><use href="#joint" x="35" y="-141"/><use href="#joint" x="78" y="-96"/>
+<path d="M78 -83V-72M59 -55V-66L78 -75 96 -66V-54" fill="none" stroke="#a1bbd3" stroke-width="8"/>
+<rect x="68" y="-44" width="21" height="21" rx="3" stroke="#76ead6" stroke-width="2" fill="#235467"/></g>
+<g transform="translate(1240 305)">
+<g opacity=".55"><use href="#leg" transform="translate(-26 -2) scale(-1 1)"/><use href="#leg" x="60" y="-2"/></g>
+<path d="M-88 -19L-65 -37 39 -37 57 -24 43 9 -60 9Z" fill="url(#shell)"/>
+<path d="M34 -24L66 -58H93L105 -30 67 -19 53 -10Z" fill="url(#shell)"/>
+<path d="M80 -48L99 -45 104 -30 80 -29Z" fill="#102337"/><circle cx="90" cy="-39" r="4" fill="#62f3d4"/>
+<path d="M-34 -19H13" stroke="#345268" stroke-width="7"/><path d="M-68 -20L-102 -41" stroke="#7296ac" stroke-width="8"/>
+<use href="#leg" x="-69" y="4"/><use href="#leg" transform="translate(37 4) scale(-1 1)"/></g>
+</g></svg>

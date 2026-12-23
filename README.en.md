@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/bogom-os.svg" width="100%" alt="BOGOM OS — one core connected to several devices">
+  <img src="docs/assets/bodies.svg" width="100%" alt="BOGOM OS — one core connected to several devices">
 </p>
 
 <h3 align="center">One core. Different bodies. On-device learning.</h3>
@@ -12,28 +12,37 @@
   <a href="LICENSE">AGPL-3.0-only</a>
 </p>
 
-**BOGOM OS** combines a local runtime, virtual bodies and a particle desktop for macOS. The desktop can assemble shapes from Russian text commands and track how well it predicts changes in body size and movement.
+**BOGOM OS** is an open platform for one local core to work across devices and virtual bodies. The core needs to track what it can sense, what it can control and how to verify the result each time it changes bodies.
 
 > [!NOTE]
-> **Developer alpha.** The source archive includes Text3D weights. An existing host OS is required. There is no bootable image yet.
+> **Developer alpha.** You can reproduce a virtual handoff and inspect host interfaces. Physical robot integration is planned. The source release requires an existing host OS.
 
-![Three Text3D point clouds showing a winged robot, a castle and a rocket](docs/assets/text3d.png)
+## One task, different bodies
 
-<p align="center"><em>Text3D output · 27, 9 and 12 parts · 65,536 particles per shape</em></p>
+Imagine asking **“Find the cup and show me where it is.”** A virtual character could point to a table, a humanoid could coordinate gaze and gesture, a robot arm could position its gripper, and a quadruped could approach for a better view. These are design scenarios. Real-world cup search and hardware actuation are future work.
 
-## Why BOGOM OS?
+| Available now | What to inspect |
+| --- | --- |
+| [CORE](BOGOM-CORE/v2/body_diaries.py) | Which body observed an object, in which world and when |
+| [ADAPT](BOGOM-CORE/v2/auto_adapt_boot.py) | Host interfaces and possible local connections |
+| [CONNECTORS](BOGOM-CONNECTORS/virtual_room.py) | Confirmed turns and the stop on a change of virtual body |
 
-What can a creature keep from learning to fly when it switches to a body with legs? Our goal is to preserve useful experience across bodies. The desktop lets us test individual steps today. General skill transfer remains an open problem.
+## Try a body handoff
 
-**Build.** Text3D turns familiar words and spatial relations into a mesh. The illustration shows projections of the actual particle clouds sampled from those meshes.
+From the repository root with CPython 3.12 on macOS or Linux, run
 
-**Move.** MOTION controls virtual joints for supported bodies. Custom assemblies use simplified movements.
+```sh
+python3 -B BOGOM-CORE/v2/body_adapt_demo.py
+python3 -B BOGOM-CONNECTORS/virtual_room.py
+```
 
-**Learn.** INTELLIGENCE predicts changes before observing the next frame and saves local experience separately from the supplied model weights.
+The first simulation switches between a vacuum robot and a virtual avatar. A cup on the virtual desk stays associated with that world. Compare `return_before_read` and `return_after_read`. The avatar must verify the simulated camera again before `fixture_frame_verified` becomes true.
+
+The second simulation confirms two turns, stops with `body_changed` and leaves one `right` command pending. Neither demonstration requires a physical robot.
 
 ## Join us
 
-We welcome testers, documentation writers and contributors working with Python, C++, Swift, Metal, accessibility or 3D geometry. You can start without writing code.
+We welcome robotics and simulation engineers, testers, documentation writers and contributors working with Python, C++, Swift, Metal, accessibility or 3D geometry. You can start without writing code.
 
 [Try CORE on your machine](https://github.com/BogomSPB/BOGOM-OS/issues/1) · [Write a Text3D test](https://github.com/BogomSPB/BOGOM-OS/issues/2) · [Contribution guide](CONTRIBUTING.md)
 
@@ -48,6 +57,14 @@ python3 -I -B tools/check.py
 Expected output is `BOGOM OS 2.1.0-alpha.1 OK 2`. The check restarts CORE, verifies a stored result and performs two steps in a virtual room. It uses temporary storage and requires no account or network access.
 
 [CORE guide](CORE.md) · [Module inventory](versions.json) · [Desktop source](BOGOM-APP/presence-macos) · [Text3D](BOGOM-INTELLIGENCE/gpu/text3d)
+
+## The desktop as a virtual body
+
+![Three Text3D point clouds showing a winged robot, a castle and a rocket](docs/assets/text3d.png)
+
+<p align="center"><em>Text3D output · 27, 9 and 12 parts · 65,536 particles per shape</em></p>
+
+These projections show actual Text3D output. MOTION controls joints for supported shapes. INTELLIGENCE measures prediction errors and saves experience locally. Custom assemblies use simplified movements.
 
 ## Build and test
 
