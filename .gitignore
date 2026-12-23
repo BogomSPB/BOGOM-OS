@@ -1,0 +1,61 @@
+# Credentials and local/private state
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+private/
+profiles/private/
+local_state/
+runtime_state/
+credentials/
+*.sqlite
+*.sqlite3
+*.db
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+
+# JS / editor
+node_modules/
+.vscode/
+.idea/
+.DS_Store
+
+# Generated model weights belong in a model artifact registry
+*.ckpt
+*.pt
+*.pth
+*.onnx
+*.safetensors
+*.tflite
+
+# Cache / logs
+*.log
+logs/
+cache/
+tmp/
+
+# Local owner records, encrypted exports and SQLite recovery files
+owner.bin
+profile.enc
+*.db-*
+*.sqlite-*
+*.sqlite3-*
+*.bogom-backup
+
+# Generated locally by tools/prepare_fixtures.py
+/BOGOM-MOTION/motor_weights.json
+/BOGOM-VISION/virtual_marker/weights.json

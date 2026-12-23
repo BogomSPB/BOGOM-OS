@@ -1,0 +1,20 @@
+{
+  "version": "2.1.0-alpha.1",
+  "protocol": 2,
+  "modules": [
+    "BOGOM-ADAPT",
+    "BOGOM-APP",
+    "BOGOM-CONNECTORS",
+    "BOGOM-CORE",
+    "BOGOM-INTELLIGENCE",
+    "BOGOM-LOGIC",
+    "BOGOM-MEMORY",
+    "BOGOM-MOTION",
+    "BOGOM-PACKAGES",
+    "BOGOM-SKILLS",
+    "BOGOM-TEXT",
+    "BOGOM-TOUCH",
+    "BOGOM-VISION",
+    "BOGOM-VOICE"
+  ]
+}
