@@ -85,6 +85,8 @@ reduced.onchange=()=>{paused=reduced.matches;auto=false;cycleLabel();pauseLabel(
 function translate(){
   for(const b of document.querySelectorAll('[data-key]'))b.setAttribute('aria-label',tr(b.dataset.name,b.dataset.local));
   document.documentElement.lang=ru?'ru':'en';
+  document.title=tr('BOGOM OS — One core. Many bodies.','BOGOM OS — Одно ядро. Разные тела.');
+  $('#lang').setAttribute('aria-label',ru?'English':'Русский');
   $('#lang').textContent=ru?'EN':'RU';
   for(const el of document.querySelectorAll('[data-ru]')){
     el.dataset.en??=el.textContent;el.textContent=ru?el.dataset.ru:el.dataset.en;
@@ -92,8 +94,8 @@ function translate(){
   canvas.setAttribute('aria-label',tr('3D model. Rotate with arrow keys','3D-модель. Вращение клавишами со стрелками'));
   $('#modules').replaceChildren();
   for(const [en,r,names] of [
-    ['Runtime','Запуск','CORE ADAPT CONNECTORS PACKAGES'],
-    ['Experience','Опыт','INTELLIGENCE MEMORY'],
+    ['Runtime','Запуск','CORE CONNECTORS PACKAGES'],
+    ['Experience','Опыт','ADAPT INTELLIGENCE MEMORY'],
     ['Virtual body','Виртуальное тело','APP MOTION'],
     ['Perception','Восприятие','VISION VOICE TOUCH'],
     ['Actions','Действия','TEXT LOGIC SKILLS']]){

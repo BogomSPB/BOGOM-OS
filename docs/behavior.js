@@ -7,9 +7,9 @@ const messages=[
   ['Write to memory','Записать в память','The pilot stores a test fact about a cup. It does not recognize objects in an image.','Стенд записал тестовый факт о чашке на виртуальном столе. Распознавание объектов здесь не используется.'],
   ['Turn right','Повернуть направо','The scene marker changes from red to blue. CORE confirms the turn.','Метка сцены меняется с красной на синюю. CORE подтверждает поворот.'],
   ['Turn left','Повернуть налево','The scene marker returns to red. Both turns were confirmed.','Метка снова красная. Оба поворота подтверждены.'],
-  ['Switch to vacuum','Перейти к пылесосу','The session changes. The desk remains in memory but belongs to another world.','Сессия сменилась. Стол остался в памяти, но относится к другому миру.'],
+  ['Switch to vacuum','Перейти к пылесосу','The session changes. The cup location is still linked to the avatar’s world.','Сессия сменилась. Запись о чашке остаётся в памяти мира аватара.'],
   ['Turn refused','Поворот отклонён','We sent the same turn again. This body has no avatar room, so CORE denies the request.','Повторяем команду. У этого тела нет доступа к комнате аватара, поэтому CORE отклоняет поворот.'],
-  ['Return to avatar','Вернуться к аватару','The desk is still remembered. The returning avatar starts a fresh session without a verified frame.','Стол остался в памяти. Аватар начинает новую сессию без подтверждённого кадра.'],
+  ['Return to avatar','Вернуться к аватару','CORE recalls the cup location. The returning avatar starts a fresh session without a verified frame.','Ядро помнит, где была чашка. Аватар начинает новую сессию без подтверждённого кадра.'],
   ['Verify a fresh frame','Проверить новый кадр','The stored BGR rule passes a new check. The old frame was never carried over.','Сохранённое правило BGR прошло повторную проверку на новом кадре. Старый кадр не переносился.']
 ];
 function row(el,label,value) {
@@ -36,7 +36,7 @@ function command(){
   row($('#memory'),tr('Stored fact','Память'),state.last_seen||'—');
   row($('#memory'),tr('Frame verified','Кадр проверен'),state.frame_verified?tr('yes','да'):tr('no','нет'));
   $('#back').disabled=step===0;
-  $('#forth').textContent=step===8?tr('Restart ↻','С начала ↻'):tr('Next step →','Следующий шаг →');
+  $('#forth').textContent=step===8?tr('Replay ↻','К началу ↻'):tr('Next step →','Следующий шаг →');
   $('#compare').replaceChildren();
   for(const key of ['control','switch']){
     const run=record[key];

@@ -7,18 +7,18 @@
 <meta property="og:image" content="https://bogomspb.github.io/BOGOM-OS/assets/cover.png">
 <link rel="icon" href="assets/mark.svg">
 <link rel="stylesheet" href="style.css?v=3">
-<script defer src="studio.js?v=3"></script>
+<script defer src="studio.js?v=4"></script>
 <header><a class="brand" href="#top"><img src="assets/mark.svg" alt=""> BOGOM OS</a>
 <nav><a href="#experiment" data-ru="Опыты">Experiments</a><a href="#system" data-ru="Модули">Modules</a><a href="https://github.com/BogomSPB/BOGOM-OS">GitHub ↗</a></nav>
 <button id="lang" aria-label="Switch language">RU</button></header>
-<script defer src="behavior.js?v=1"></script>
+<script defer src="behavior.js?v=2"></script>
 <main id="top">
 <section class="hero">
 <div class="copy">
-<small>BOGOM OS　 /　 2.1.0–ALPHA.1</small>
+<small>BOGOM OS　 /　 2.1.0-alpha.1</small>
 <h1><span data-ru="Одно ядро.">One core.</span><br><em data-ru="Разные тела.">Many bodies.</em></h1>
 <p data-ru="Локальное ядро учится на собственных наблюдениях. При смене виртуального тела оно заново проверяет, что видит и чем может управлять.">A local core learns from observations. When its virtual body changes, it checks what it can sense and control again.</p>
-<div class="actions"><a class="primary" href="https://github.com/BogomSPB/BOGOM-OS/releases/download/v2.1.0-alpha.1/BOGOM-OS-2.1.0-alpha.1.zip" data-ru="Исходный код ↓">Get source ↓</a>
+<div class="actions"><a class="primary" href="https://github.com/BogomSPB/BOGOM-OS/releases/download/v2.1.0-alpha.1/BOGOM-OS-2.1.0-alpha.1.zip" data-ru="Скачать альфу ↓">Download alpha ↓</a>
 <a href="#experiment" data-ru="Внутри ядра">Inside CORE</a></div>
 </div>
 <figure>
@@ -41,7 +41,7 @@
 <section id="experiment">
 <small>01　 /　 <span data-ru="ЗАПИСЬ ПРОЦЕССА CORE">CORE PROCESS REPLAY</span></small>
 <h2 data-ru="Что меняется вместе с телом?">What changes with the body?</h2>
-<p class="fine" data-ru="Перед вами журнал настоящего запуска с тестовыми устройствами. Выберите команду и сравните ответ CORE с предыдущим состоянием.">These are recorded responses from a real CORE process using simulated devices. Choose a command to inspect its effect.</p>
+<p class="fine" data-ru="Выберите команду, чтобы увидеть записанный ответ CORE. Устройства виртуальные. Сценарии доступны в ветке main и не входят в ZIP альфа-версии.">Choose a command to inspect a recorded CORE response from simulated devices. The demo scripts are in the main branch. The alpha ZIP predates them.</p>
 <div id="probe" hidden>
 <div class="commands" id="commands" role="group" aria-label="CORE"></div>
 <div class="labpair">
@@ -55,14 +55,14 @@
 </div>
 <details open><summary data-ru="Сравнить две очереди команд">Compare two command queues</summary>
 <div id="compare"></div>
-<p class="fine" data-ru="В этих двух запусках коннектор сам останавливает очередь при смене тела. В шаге 7 выше мы напрямую повторили команду через тестовый интерфейс, чтобы проверить ответ ядра.">In the switched run the connector stops the queue. In step 7 above we sent the turn directly to the fixture interface to check how CORE responds.</p>
+<p class="fine" data-ru="Без смены тела выполняются три поворота. При смене тела коннектор останавливает очередь после второго. На шаге 7 мы отправили третью команду напрямую, чтобы проверить ответ ядра.">In the switched run the connector stops the queue. In step 7 above we sent the turn directly to the fixture interface to check how CORE responds.</p>
 </details>
 <div id="motion">
 <small>02　 /　 BOGOM MOTION</small>
-<h2 data-ru="Как мотор учится движению">How the motor learns</h2>
-<p class="fine" data-ru="Целевая поза задана заранее. Мотор изучает отклик и инерцию каждого звена. Сравните ошибку положения на одном и том же двухсекундном движении до и после настройки.">The target motion is predefined. The controller estimates each joint’s response and inertia. Compare position errors on the same two seconds of motion before and after calibration.</p>
+<h2 data-ru="Как меняется точность движения">Motion accuracy before and after training</h2>
+<p class="fine" data-ru="Траектория задана заранее. Контроллер оценивает отклик и инерцию каждого звена. Сравните ошибку положения на одном и том же двухсекундном движении до и после настройки.">The target motion is predefined. The controller estimates each joint’s response and inertia. Compare position errors on the same two seconds of motion before and after calibration.</p>
 <div class="commands" id="subjects" role="group" aria-label="BOGOM MOTION">
-<button data-body="bird" data-ru="Птица">Bird</button><button data-body="wolf" data-ru="Волк">Wolf</button><button data-body="returnBird" data-ru="Птица после перезапуска">Bird after restart</button>
+<button data-body="bird" data-ru="Птица">Bird</button><button data-body="wolf" data-ru="Волк">Wolf</button><button data-body="returnBird" data-ru="Птица из сохранённых данных">Restored bird</button>
 </div>
 <div class="labpair">
 <div>
@@ -86,13 +86,13 @@
 <p id="labstatus" role="status">…</p>
 <div class="actions"><a href="assets/behavior.json" download data-ru="Скачать измерения ↓">Download measurements ↓</a><a href="https://github.com/BogomSPB/BOGOM-OS/tree/main/tools/behavior" data-ru="Запустить у себя ↗">Run locally ↗</a></div>
 <div class="split learning"><h2 data-ru="Прогноз размера облака">Predicting cloud size</h2>
-<div><p data-ru="Мы повторяли 13 значений ширины виртуального облака и считали точные прогнозы. После перезапуска сохранились история оценок и буфер примеров. Этот тест измеряет только повторяющуюся последовательность.">We cycled through 13 particle cloud widths and counted correct predictions. Scores and buffered examples survived a restart. This test measures one repeating sequence only.</p>
+<div><p data-ru="Мы повторяли 13 значений ширины виртуального облака и считали точные прогнозы. При повторном открытии базы восстановились оценки и примеры. Результат относится к этой последовательности.">We cycled through 13 particle cloud widths and counted correct predictions. A fresh predictor recovered scores and examples from disk. This test measures one repeating sequence only.</p>
 <div id="scores"></div><a href="https://github.com/BogomSPB/BOGOM-OS/blob/main/tools/learning_demo.py" data-ru="Воспроизвести на C++17 ↗">Reproduce with C++17 ↗</a></div></div>
 </section>
 <section id="start">
 <small>03　 /　 CORE</small>
 <div class="split"><h2 data-ru="Запуск без сети">Run offline</h2><div>
-<p data-ru="Распакуйте исходники на macOS или Linux. В каталоге BOGOM-OS с CPython 3.12 выполните команду. Проверка использует временную память и не требует аккаунта.">Unzip the source on macOS or Linux. In BOGOM-OS with CPython 3.12, run the command below. The check uses temporary storage and needs no account.</p>
+<p data-ru="Распакуйте ZIP альфа-версии на macOS или Linux. В каталоге BOGOM-OS с CPython 3.12 выполните команду. Проверка использует временную память и не требует аккаунта.">Unzip the alpha release on macOS or Linux. In BOGOM-OS with CPython 3.12, run the command below. The check uses temporary storage and needs no account.</p>
 <pre><code>python3 -I -B tools/check.py</code>
 <em>BOGOM OS 2.1.0-alpha.1 OK 2</em></pre>
 <a href="https://github.com/BogomSPB/BOGOM-OS/releases/tag/v2.1.0-alpha.1" data-ru="Проверить выпуск ↗">Verify release ↗</a></div></div>
@@ -110,5 +110,5 @@
 <h2 data-ru="Проверьте на своём устройстве">Try it on your machine</h2>
 <div class="actions"><a class="primary" href="https://github.com/BogomSPB/BOGOM-OS/issues/1" data-ru="Сообщить результат ↗">Report a run ↗</a><a href="https://github.com/BogomSPB/BOGOM-OS/issues" data-ru="Задачи">Open tasks</a><a href="https://github.com/BogomSPB/BOGOM-OS/discussions" data-ru="Обсуждения">Discussions</a></div></section>
 </main>
-<footer>BOGOM OS　 /　 Andrey Kuznetsov　 ·　 <a href="https://github.com/BogomSPB/BOGOM-OS/blob/main/LICENSE">AGPL-3.0-only</a>　 ·　 <a href="https://github.com/BogomSPB/BOGOM-OS/blob/main/tools/showcase.py">Demo source</a></footer>
+<footer>BOGOM OS　 /　 Andrey Kuznetsov　 ·　 <a href="https://github.com/BogomSPB/BOGOM-OS/blob/main/LICENSE">AGPL-3.0-only</a>　 ·　 <a href="https://github.com/BogomSPB/BOGOM-OS/tree/main/docs" data-ru="Код сайта">Site source</a></footer>
 </html>

@@ -4,7 +4,7 @@ This is a sequence of checks, with no promised dates. Этапы привяза�
 
 | Stage / Этап | Evidence / Проверка |
 | --- | --- |
-| Available / Доступно | [Offline restart](tools/check.py), [two confirmed turns and a stop](BOGOM-CONNECTORS/virtual_room.py), [restored predictions](tests/test_intelligence.py) |
+| Available / Доступно | [Offline restart](tools/check.py), [two confirmed turns and a stop](BOGOM-CONNECTORS/virtual_room.py), [restored predictions](tests/test_intelligence.py), [CORE and motion experiments · Опыты с виртуальными телами](tools/behavior) |
 | Next / Ближайшее | [Independent runs](https://github.com/BogomSPB/BOGOM-OS/issues/1), [Text3D geometry](https://github.com/BogomSPB/BOGOM-OS/issues/2), [interrupted turns](https://github.com/BogomSPB/BOGOM-OS/issues/3) |
 | Simulation / Симуляция | [Two observers](https://github.com/BogomSPB/BOGOM-OS/issues/15), [synthetic contacts](https://github.com/BogomSPB/BOGOM-OS/issues/11), [sensor mapping](https://github.com/BogomSPB/BOGOM-OS/issues/13) |
 | Hardware proposal / Проектирование | [Arm fixture](https://github.com/BogomSPB/BOGOM-OS/issues/14). Document units, ranges, stale data and stop criteria in simulation before hardware review. |
