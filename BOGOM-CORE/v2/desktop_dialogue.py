@@ -47,11 +47,29 @@ def status():
 
 NUMBERS = {name: n for n,name in enumerate("ноль один два три четыре пять шесть семь восемь девять десять одиннадцать двенадцать тринадцать четырнадцать пятнадцать шестнадцать семнадцать восемнадцать девятнадцать двадцать".split())}
 NUMBERS.update(одна=1,две=2)
+def arithmetic(text):
+    import ast,operator
+    value=re.sub(r'^(?:сколько будет|вычисли|посчитай|чему равно)\s*','',text.lower().strip(' ?=.'))
+    value=value.replace('×','*').replace('÷','/').replace(',','.').replace('−','-')
+    if not re.fullmatch(r'[0-9+*/(). \-]{3,110}',value):return
+    if not re.search('[+*/-]',value):return
+    functions={ast.Add:operator.add,ast.Sub:operator.sub,ast.Mult:operator.mul,ast.Div:operator.truediv}
+    def calc(t):
+        if isinstance(t,ast.Constant) and type(t.value) in (float,int):n=t.value
+        elif isinstance(t,ast.UnaryOp) and isinstance(t.op,ast.USub):n=-calc(t.operand)
+        elif isinstance(t,ast.BinOp) and type(t.op) in functions:n=functions[type(t.op)](calc(t.left),calc(t.right))
+        else:raise ValueError()
+        if abs(n)>1e14:raise ValueError()
+        return n
+    try:return f'{value} = {calc(ast.parse(value,mode="eval").body):.12g}'.replace('.',',')
+    except ZeroDivisionError:return 'На ноль делить нельзя.'
+    except (SyntaxError,ValueError,TypeError):return None
+
 def calculate(raw):
     text = " ".join(raw.casefold().replace("ё","е").strip(" ?.!=\n").split())
     m = re.fullmatch(r"(?:(?:сколько (?:будет|получится)|посчитай|вычисли) )?([а-я]+|-?\d{1,9}) *(плюс|минус|умножить на|разделить на|поделить на|[+*/×−-]) *([а-я]+|-?\d{1,9})",text)
     if not m:
-        return None
+        return arithmetic(raw)
     def number(s):
         return NUMBERS.get(s) if s.isalpha() else int(s)
     left,op,right = m.groups()

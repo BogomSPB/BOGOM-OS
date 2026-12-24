@@ -25,12 +25,19 @@ LIMIT = 32768
 def build() -> Path:
     """Сборка по исходникам, вне каталогов данных и релизных комплектов."""
     code = (HERE / "cell.hpp").read_bytes() + (HERE / "worker.cpp").read_bytes() + (HERE / "frame.hpp").read_bytes()
+    import sys
+    if str(HERE.parent) not in sys.path:
+        sys.path.insert(0, str(HERE.parent))
+    from bogom_platform import profile
+    process = profile()
+    code += process["cache_key"].encode() + os.fsencode(os.environ.get("CXX", "c++"))
     target = HERE / "build" / ("worker-" + hashlib.sha256(code).hexdigest()[:20])
     if not target.is_file():
         target.parent.mkdir(exist_ok=True, mode=0o700)
         with tempfile.TemporaryDirectory(dir=target.parent) as tmp:
             binary = Path(tmp) / "worker"
-            subprocess.run([os.environ.get("CXX", "c++"), "-std=c++17", "-O3",
+            flags = ["-arch", process["machine"]] if process["system"] == "Darwin" else []
+            subprocess.run([os.environ.get("CXX", "c++"), *flags, "-std=c++17", "-O3",
                             str(HERE / "worker.cpp"), "-o", str(binary)], check=True)
             os.replace(binary, target)
     return target

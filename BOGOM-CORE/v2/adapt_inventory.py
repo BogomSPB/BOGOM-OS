@@ -93,6 +93,16 @@ def _tcp_listener_count(path):
 
 def snapshot(*, hints=(), reads=(), now=0):
     """No scan, DDS participant, opening device nodes, or access requests."""
+    import sys
+    adapt = str(Path(__file__).resolve().parents[2] / "BOGOM-ADAPT")
+    if adapt not in sys.path:
+        sys.path.insert(0, adapt)
+    try:
+        from bogom_platform import profile
+    except ModuleNotFoundError as err:
+        if err.name != 'bogom_platform':
+            raise
+        profile = None
     platform_name=platform.system()
     linux=platform_name=="Linux"
     dev=Path("/dev")
@@ -102,6 +112,7 @@ def snapshot(*, hints=(), reads=(), now=0):
         from adapt_macos import metadata
         macos_metadata = metadata()
     return {"schema":"bogom.adapt.inventory/v1","mode":"passive_local_metadata",
+        "process":profile() if profile else None,
         "platform_linux":linux,"platform":platform_name,"macos_metadata":macos_metadata,
         "visible_candidates":{
             "camera_nodes": _device_count(dev,r"video[0-9]+") if linux else None,

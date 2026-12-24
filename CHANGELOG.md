@@ -2,6 +2,9 @@
 
 ## main · Unreleased / В разработке
 
+- Added process architecture detection, a universal macOS library, per-joint feedback for virtual bodies and arithmetic expressions in Russian desktop commands.
+- Добавлены определение архитектуры процесса, универсальная библиотека macOS, обратная связь по суставам виртуальных тел и вычисление выражений в русских командах.
+
 - Added a two-process retention check, an architecture guide and five tested Text3D examples.
 - Добавлены проверка памяти в двух процессах, схема модулей и пять проверяемых примеров Text3D.
 - Interactive projections of public geometry, reproducible simulation traces and bilingual documentation.

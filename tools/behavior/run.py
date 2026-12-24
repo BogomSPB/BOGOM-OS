@@ -64,6 +64,7 @@ def measure(exe, path, mode, controller, cloud, previous=None, restore=False):
             print(json.dumps(req),file=proc.stdin,flush=True)
             result = json.loads(proc.stdout.readline())
             assert result['frames']==120 and result['session']==controller.session
+            assert result['adjusted'] > 0 and result['measured'] > 0
             return result
 
         # Проверочная траектория отделена от обучения. Её пакеты не передаются в read.

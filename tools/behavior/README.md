@@ -69,3 +69,7 @@ The metric is mean Euclidean endpoint distance in model units across all bones (
 The test measures tracking on these two virtual rigs. It does not show autonomous gait discovery, physical performance or generalization to unseen devices.
 
 Опыт проверяет точность следования заданному движению двух виртуальных тел. Самостоятельное изобретение походки, перенос на незнакомые устройства и работу реальных приводов он не проверяет.
+
+During each trial, the virtual motor estimates joint response from previous frames. Each trial starts with fresh estimates. Only training blocks update the persistent model. The reported error includes feedback within the trial.
+
+В каждом прогоне виртуальный мотор оценивает отклик суставов по предыдущим кадрам. При новом прогоне эти оценки сбрасываются. В постоянную память попадают только учебные блоки. Измеренная ошибка учитывает обратную связь внутри прогона.

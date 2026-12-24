@@ -5,8 +5,15 @@ struct MotorPlan:Codable {
     let session,cloud:Int
     let learn:Bool
     let model:[[Float]]
+    var adaptive:[[Float]]?
     var valid:Bool {
-        (2...96).contains(model.count) && model.allSatisfy {
+        if let adaptive {
+            guard adaptive.count==model.count, adaptive.allSatisfy({
+                $0.count==3 && (0.38...1.15).contains($0[0]) &&
+                (0...0.43).contains($0[1]) && (0...1).contains($0[2])
+            }) else {return false}
+        }
+        return (2...96).contains(model.count) && model.allSatisfy {
             $0.count==2 && (0.38...1.15).contains($0[0]) && (0...0.43).contains($0[1])
         }
     }
@@ -44,22 +51,32 @@ final class VirtualMotor {
     private var previous=[BonePose]()
     private var frames=0
     private var error=0.0
+    // Обратная связь по реально выполненным движениям, отдельно для каждого сустава.
+    private var fit=[[Double]]()
+    private var changed=0, measured=0
     private var clock:Float?
-    func configure(_ next:MotorPlan?) {
-        if next?.session != plan?.session || next?.cloud != plan?.cloud || next?.model.count != plan?.model.count {
-            clock=nil; previous=[]; plant=[]; local=[]
+    func configure(_ input:MotorPlan?) {
+        var next = input
+        if let value = input {
+            guard value.valid else { configure(nil); return }
+            if value.learn && value.adaptive == nil {
+                next?.adaptive = value.model.map { [$0[0], $0[1], 0] }
+            }
+        }
+        if next?.learn != plan?.learn || next?.session != plan?.session || next?.cloud != plan?.cloud || next?.model.count != plan?.model.count {
+            fit=[]; clock=nil; previous=[]; plant=[]; local=[]
             reset(next?.model.count ?? 0)
         }
         plan=next
     }
     private func reset(_ n:Int) {
         measurements=Array(repeating:Array(repeating:0.0,count:5),count:n)
-        frames=0; error=0
+        frames=0; error=0; changed=0; measured=0
     }
     func take() -> [String:Any]? {
         guard let plan,frames>0 else {return nil}
         defer {reset(plan.model.count)}
-        return ["session":plan.session,"cloud":plan.cloud,"frames":frames,"error":error/Double(frames*plan.model.count),"rows":measurements]
+        return ["session":plan.session,"cloud":plan.cloud,"frames":frames,"error":error/Double(frames*plan.model.count),"rows":measurements,"adjusted":changed,"measured":measured]
     }
     private func record(_ i:Int,_ u:V,_ before:V,_ after:V) {
         measurements[i][0]+=Double(simd_dot(u,u))
@@ -82,6 +99,7 @@ final class VirtualMotor {
         if clock==t {return previous}
         defer {clock=t}
         if clock==nil || t<(clock ?? 0) || t-(clock ?? 0)>0.6 {
+            fit=Array(repeating:Array(repeating:0.0,count:5),count:target.count)
             var load=rig.bones.enumerated().map {i,b in simd_distance(b.start,b.end)+2*rig.particleLoad[i]}
             for i in (1..<target.count).reversed() {load[rig.bones[i].parent]+=load[i]}
             plant=rig.bones.enumerated().map { Plant(load[$0.offset],$0.element.role) }
@@ -100,6 +118,26 @@ final class VirtualMotor {
             let momentum=plant[i].previous
             let model=plan.model[i]
             var u=(residual-model[1]*momentum)/model[0]
+            if plan.learn, let priors=plan.adaptive {
+                let w=priors[i], row=fit[i]
+                let a=row[0], b=row[1], c=row[2], det=a*c-b*b
+                var gain=model[0]+w[2]*(w[0]-model[0])
+                var drag=model[1]+w[2]*(w[1]-model[1])
+                // Первые кадры опираются на перенос. После возбуждения обеих осей
+                // используем локальную оценку, не обращаясь к скрытым параметрам Plant.
+                if det > max(1e-16,1e-5*a*c) {
+                    let g=Float((c*row[3]-b*row[4])/det)
+                    let d=Float((a*row[4]-b*row[3])/det)
+                    if (0.38...1.15).contains(g) && (0...0.43).contains(d) {
+                        gain=g;drag=d;measured+=1
+                    }
+                } else if a>1e-9 && c<1e-12 {
+                    gain=min(1.15,max(0.38,Float(row[3]/a)))
+                }
+                let candidate=(residual-drag*momentum)/gain
+                if simd_length(candidate-u)>1e-7 {changed+=1}
+                u=candidate
+            }
             u*=min(1,1.35/max(0.00001,simd_length(u)))
             let old=local[i]
             local[i]=simd_normalize(turn(plant[i].move(u))*old)
@@ -112,7 +150,13 @@ final class VirtualMotor {
             matrix.columns.3=SIMD4(origin-actual.act(bone.start),1)
             result.append(BonePose(transform:matrix,start:start,end:end))
             if plan.learn {
-                record(i,u,momentum,vector(local[i]*old.inverse))
+                let observed=vector(local[i]*old.inverse)
+                record(i,u,momentum,observed)
+                if plan.adaptive != nil {
+                    let values=[simd_dot(u,u),simd_dot(u,momentum),simd_dot(momentum,momentum),
+                                simd_dot(u,observed),simd_dot(momentum,observed)]
+                    for j in 0..<5 {fit[i][j]=fit[i][j]*0.994+Double(values[j])}
+                }
                 error+=Double(simd_distance(end,target[i].end))
             }
         }
