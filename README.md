@@ -22,9 +22,9 @@ This developer alpha runs on macOS and Linux. The desktop requires macOS 14+ wit
 
 **[Body handoff](https://bogomspb.github.io/BOGOM-OS/#experiment)** · An avatar completes two turns. After a switch to a simulated vacuum, CORE replies `denied` to the same command. When the avatar returns, CORE remembers the cup location supplied by the test and checks the camera again.
 
-**[Motion calibration](https://bogomspb.github.io/BOGOM-OS/#motion)** · The controller estimates joint response and inertia for a prescribed trajectory. After 480 training frames, mean endpoint error across the skeleton on a separate interval fell by a factor of 23.9 for the bird and 67.7 for the wolf. The chart shows one segment per body.
+**[Motion calibration](https://bogomspb.github.io/BOGOM-OS/#motion)** · The controller estimates joint response and inertia for a prescribed trajectory. With feedback active in every trial, 480 training frames reduced mean endpoint error across the skeleton on a separate interval by a factor of 6.8 for the bird and 11.2 for the wolf. The chart shows the mean error after each training block.
 
-[![Wing and leg endpoint errors before and after calibration](docs/assets/motor-error.png)](https://bogomspb.github.io/BOGOM-OS/#motion)
+[![Mean skeleton endpoint error at each training stage](docs/assets/motor-error.png)](https://bogomspb.github.io/BOGOM-OS/#motion)
 
 The site replays recorded runs. To [reproduce them locally](tools/behavior), use the `main` branch. The alpha ZIP predates these scripts.
 
