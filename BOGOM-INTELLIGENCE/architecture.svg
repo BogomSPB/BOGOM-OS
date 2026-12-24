@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="334" viewBox="0 0 1040 334" role="img" aria-labelledby="name">
+  <title id="name">BOGOM OS · CORE checks each body. INTELLIGENCE predicts changes and stores experience locally.</title>
+  <defs>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="1" fill="#343b39"/>
+    </pattern>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto-start-reverse"><path fill="#ceff49" d="M0 0 6 3 0 6Z"/></marker>
+    <g id="orbit" fill="none" stroke="#ceff49" stroke-width="4" stroke-linecap="round" stroke-dasharray=".1 8">
+      <ellipse rx="65" ry="27"/><ellipse rx="65" ry="27" transform="rotate(60)"/><ellipse rx="65" ry="27" transform="rotate(120)"/>
+    </g>
+  </defs>
+  <rect width="1040" height="334" rx="22" fill="#101314"/>
+  <rect width="1040" height="334" rx="22" fill="url(#grid)"/>
+  <g font-family="Helvetica Neue,Arial,sans-serif" fill="#f3f2e9">
+    <text x="36" y="46" font-weight="700" font-size="24" letter-spacing="3">BOGOM OS</text>
+    <text x="1004" y="45" text-anchor="end" fill="#ceff49" font-size="16" letter-spacing="3">VIRTUAL BODIES</text>
+    <path d="M36 67H1004" stroke="#414845"/>
+    <g fill="#191f1e" stroke="#47524c">
+      <rect x="36" y="98" width="202" height="74" rx="14"/>
+      <rect x="36" y="202" width="202" height="74" rx="14"/>
+      <rect x="519" y="144" width="236" height="86" rx="14"/>
+      <rect x="820" y="98" width="184" height="74" rx="14"/>
+      <rect x="820" y="202" width="184" height="74" rx="14"/>
+    </g>
+    <g stroke="#ceff49" fill="none" stroke-width="2" marker-end="url(#arrow)">
+      <path d="M238 135H261Q274 135 274 148V174Q274 187 287 187H310"/>
+      <path d="M238 239H261Q274 239 274 226V200Q274 187 287 187H310"/>
+      <path d="M456 187H519"/>
+      <path d="M820 135H796Q784 135 784 147V156Q784 166 774 166H755" stroke-dasharray="5 5"/>
+      <path d="M755 209H774Q784 209 784 219V229Q784 239 794 239H820" marker-start="url(#arrow)"/>
+    </g>
+    <use href="#orbit" x="383" y="187"/>
+    <circle cx="383" cy="187" r="10" fill="#ceff49"/>
+    <g text-anchor="middle" font-size="21" font-weight="600">
+      <text x="137" y="143">Avatar</text><text x="137" y="247">Vacuum</text>
+      <text x="383" y="286" fill="#ceff49" letter-spacing="3">CORE</text>
+      <text x="637" y="194">INTELLIGENCE</text>
+      <text x="912" y="143" fill="#a9b0aa">Optional prior</text>
+      <text x="912" y="247">Local history</text>
+    </g>
+  </g>
+</svg>

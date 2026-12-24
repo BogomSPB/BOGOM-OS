@@ -2,6 +2,8 @@
 
 ## main · Unreleased / В разработке
 
+- Added a two-process retention check, an architecture guide and five tested Text3D examples.
+- Добавлены проверка памяти в двух процессах, схема модулей и пять проверяемых примеров Text3D.
 - Interactive projections of public geometry, reproducible simulation traces and bilingual documentation.
 - CI, public file checks and contribution templates. The signed release is unchanged.
 - Проекции геометрии, демонстрация симуляции, двуязычная документация, автотесты и проверка состава. Подписанный выпуск сохранён без изменений.

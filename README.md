@@ -18,6 +18,8 @@ This developer alpha runs on macOS and Linux. The desktop requires macOS 14+ wit
 
 ## Inside CORE
 
+**[What CORE remembers](BOGOM-INTELLIGENCE/README.md)** · Explore the architecture, read a two-sign event and compare eight predictions across a restart.
+
 **[Body handoff](https://bogomspb.github.io/BOGOM-OS/#experiment)** · An avatar completes two turns. After a switch to a simulated vacuum, CORE replies `denied` to the same command. When the avatar returns, CORE remembers the cup location supplied by the test and checks the camera again.
 
 **[Motion calibration](https://bogomspb.github.io/BOGOM-OS/#motion)** · The controller estimates joint response and inertia for a prescribed trajectory. After 480 training frames, mean endpoint error across the skeleton on a separate interval fell by a factor of 23.9 for the bird and 67.7 for the wolf. The chart shows one segment per body.
@@ -43,6 +45,8 @@ Expected output is `BOGOM OS 2.1.0-alpha.1 OK 2`. The check restarts CORE, verif
 ![Three Text3D point clouds showing a winged robot, a castle and a rocket](docs/assets/text3d.png)
 
 These projections show actual Text3D output. MOTION controls joints for supported shapes. INTELLIGENCE measures prediction errors and saves experience locally. Custom assemblies use simplified movements.
+
+[Five Text3D prompts and their part counts](BOGOM-INTELLIGENCE/TEXT3D.md)
 
 <details>
 <summary>Moving between devices · concept animation</summary>
