@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """Язык событий виртуального тела. Проверка прогноза строго до обновления."""
 import json
+import math
 from itertools import product
 
 import prior
@@ -64,7 +65,11 @@ class Patterns:
                 and hits - sum(t & 1 for t in tests) >= 3)
 
     def observe(self, seq, now, extent, load):
-        if extent is None or load is None:
+        # Пропуск кадра разрывает цепочку прогнозов. NaN иначе даёт ложный нулевой сдвиг.
+        if type(seq) is not int or not all(
+            type(x) is int or (type(x) is float and math.isfinite(x))
+            for x in (now, extent, load)
+        ):
             self.reset()
             return
         prev = self.last

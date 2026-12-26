@@ -39,6 +39,23 @@ class TestPatterns(unittest.TestCase):
             self.p.observe(*args)
         self.assertEqual(self.p.summary()["events"], 99)
 
+    def test_invalid_sample_breaks_prediction_chain(self):
+        for field in range(4):
+            for bad in (None, float("nan"), float("inf"), -float("inf"), True, "1"):
+                with self.subTest(field=field, bad=bad):
+                    model = Patterns(self.db, "bird")
+                    for i in range(5):
+                        model.observe(i, i, i, 1)
+                    self.assertTrue(model.pending)
+                    sample = [5, 5, 5, 1]
+                    sample[field] = bad
+                    model.observe(*sample)
+                    self.assertFalse(model.pending)
+                    model.observe(6, 6, 6, 1)
+                    self.assertEqual(model.summary()["events"], 4)
+                    model.observe(7, 7, 7, 1)
+                    self.assertEqual(model.summary()["events"], 5)
+
     def test_damage(self):
         self.p.save(self.db)
         self.db.execute("UPDATE body_language_v1 SET payload=replace(payload,'bird','wolf')")
