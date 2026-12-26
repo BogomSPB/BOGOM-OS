@@ -58,11 +58,11 @@ function draw(){
     const v=i*high/4;
     ctx.fillStyle='#b7bfba';ctx.fillText(v.toFixed(4),4,y(v)+6);
     ctx.fillText((i/2).toFixed(1),x(i*10)-18,h-15);
-    ctx.fillStyle='#343b39';ctx.fillRect(100,y(v),w-122,2);
+    ctx.fillStyle='#222c41';ctx.fillRect(100,y(v),w-122,2);
   }
-  ctx.fillStyle='#a9b0aa';ctx.fillRect(x(index),20,2,h-66);
+  ctx.fillStyle='#a9b8cb';ctx.fillRect(x(index),20,2,h-66);
   lines.forEach((points,k)=>{
-    ctx.strokeStyle=k?'#ceff49':'#ffb48e';ctx.lineWidth=3;ctx.beginPath();
+    ctx.strokeStyle=k?'#66daff':'#ffb48e';ctx.lineWidth=3;ctx.beginPath();
     points.forEach((v,i)=>ctx.lineTo(x(i),y(v)));ctx.stroke();
     ctx.fillStyle=ctx.strokeStyle;ctx.beginPath();ctx.arc(x(index),y(points[index]),7,0,Math.PI*2);ctx.fill();
   });

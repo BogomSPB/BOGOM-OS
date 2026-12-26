@@ -1,20 +1,15 @@
-[![BOGOM OS • Одно ядро. Разные тела.](docs/assets/cover.png)](https://bogomspb.github.io/BOGOM-OS/?lang=ru)
+<a href="https://bogomspb.github.io/BOGOM-OS/?lang=ru">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/cover.png">
+    <img width="100%" src="docs/assets/cover.gif" alt="BOGOM OS · Ядро, робопёс, манипулятор и гуманоид">
+  </picture>
+</a>
 
-<p align="center"><a href="https://bogomspb.github.io/BOGOM-OS/?lang=ru"><strong>Открыть демонстрацию</strong></a>　·　<a href="https://github.com/BogomSPB/BOGOM-OS/discussions/18">Обсуждения</a>　·　<a href="ROADMAP.md">План развития</a></p>
+<p align="center"><a href="https://bogomspb.github.io/BOGOM-OS/?lang=ru">Вращать модель</a>　 ·　 <a href="https://github.com/BogomSPB/BOGOM-OS/releases/download/v2.1.0-alpha.1/BOGOM-OS-2.1.0-alpha.1.zip">Скачать альфу</a>　 ·　 <a href="CONTRIBUTING.md">Участвовать</a>　 ·　 <a href="README.md">English</a></p>
 
-<p align="center">
-  <a href="https://github.com/BogomSPB/BOGOM-OS/releases/download/v2.1.0-alpha.1/BOGOM-OS-2.1.0-alpha.1.zip"><strong>Скачать альфу · ZIP</strong></a>　·
-  <a href="https://github.com/BogomSPB/BOGOM-OS/releases/tag/v2.1.0-alpha.1">Выпуск 2.1.0-alpha.1</a>　·
-  <a href="README.md">English</a>　·
-  <a href="CONTRIBUTING.md"><strong>Присоединиться</strong></a>　·
-  <a href="LICENSE">AGPL-3.0-only</a>
-</p>
+**BOGOM OS** — локальная среда для одного ядра и разных виртуальных тел. При смене тела ядро проверяет доступные команды и датчики. Опыт каждого тела хранится отдельно на устройстве.
 
-[![CORE tests](https://github.com/BogomSPB/BOGOM-OS/actions/workflows/check.yml/badge.svg)](https://github.com/BogomSPB/BOGOM-OS/actions/workflows/check.yml) · [Изменения](CHANGELOG.md) · [Безопасность](SECURITY.md)
-
-**BOGOM OS** — локальная система, которая позволяет одному ядру работать с разными виртуальными телами. При смене тела ядро проверяет доступные команды и датчики, сохраняя наблюдения о каждом мире отдельно.
-
-Альфа для разработчиков запускается на macOS и Linux. Для графической оболочки нужна macOS 14+ с Metal. Управление физическими роботами и загрузка с USB пока в планах.
+Альфа для разработчиков работает на macOS и Linux. Для графической оболочки нужна macOS 14+ с Metal. На обложке показана визуализация. Управление физическими роботами пока в планах.
 
 ## Внутри ядра
 
@@ -59,16 +54,6 @@ BOGOM OS 2.1.0-alpha.1 OK 2
 | `Вернись` | На рабочий стол возвращается исходное облако частиц. |
 
 [Пять команд Text3D и число деталей](BOGOM-INTELLIGENCE/TEXT3D.md)
-
-<details>
-<summary>Концепция перехода между устройствами · анимация</summary>
-
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/poster.png">
-  <img src="docs/assets/transfer.gif" width="640" alt="Концепция BOGOM OS. Ядро из частиц переходит с компьютера в робособаку, роборуку, гуманоидного робота и аватара.">
-</picture>
-
-</details>
 
 [14 модулей](versions.json) · [Desktop](BOGOM-APP/presence-macos) · [Text3D](BOGOM-INTELLIGENCE/gpu/text3d) · [BOGOM MOTION](BOGOM-MOTION) · [BOGOM INTELLIGENCE](BOGOM-INTELLIGENCE)
 
@@ -115,3 +100,5 @@ python3 -I -B "$root/tools/macos/test_shapes.py" "$work/BOGOM.app"
 ---
 
 **Андрей Кузнецов (Bogom)**　·　[Лицензия](LICENSE)　·　[Сообщить об ошибке](https://github.com/BogomSPB/BOGOM-OS/issues)
+
+[План](ROADMAP.md) · [Обсуждения](https://github.com/BogomSPB/BOGOM-OS/discussions/18) · [CI](https://github.com/BogomSPB/BOGOM-OS/actions/workflows/check.yml) · [AGPL-3.0-only](LICENSE)

@@ -1,20 +1,15 @@
-[![BOGOM OS • One core. Many bodies.](docs/assets/cover.png)](https://bogomspb.github.io/BOGOM-OS/)
+<a href="https://bogomspb.github.io/BOGOM-OS/">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/cover.png">
+    <img width="100%" src="docs/assets/cover.gif" alt="BOGOM OS · A particle core, robot dog, manipulator and humanoid">
+  </picture>
+</a>
 
-<p align="center"><a href="https://bogomspb.github.io/BOGOM-OS/"><strong>Explore the demo</strong></a>　·　<a href="https://github.com/BogomSPB/BOGOM-OS/discussions/18">Discussions</a>　·　<a href="ROADMAP.md">Roadmap</a></p>
+<p align="center"><a href="https://bogomspb.github.io/BOGOM-OS/">Explore in 3D</a>　 ·　 <a href="https://github.com/BogomSPB/BOGOM-OS/releases/download/v2.1.0-alpha.1/BOGOM-OS-2.1.0-alpha.1.zip">Download alpha</a>　 ·　 <a href="CONTRIBUTING.md">Contribute</a>　 ·　 <a href="README.ru.md">Русский</a></p>
 
-<p align="center">
-  <a href="https://github.com/BogomSPB/BOGOM-OS/releases/download/v2.1.0-alpha.1/BOGOM-OS-2.1.0-alpha.1.zip"><strong>Download alpha · ZIP</strong></a>　·
-  <a href="https://github.com/BogomSPB/BOGOM-OS/releases/tag/v2.1.0-alpha.1">Release 2.1.0-alpha.1</a>　·
-  <a href="README.ru.md">Русский</a>　·
-  <a href="CONTRIBUTING.md"><strong>Contribute</strong></a>　·
-  <a href="LICENSE">AGPL-3.0-only</a>
-</p>
+**BOGOM OS** is a local runtime for one core and multiple virtual bodies. When the body changes, the core checks which commands and sensors are available. Each body keeps its own experience on the device.
 
-[![CORE tests](https://github.com/BogomSPB/BOGOM-OS/actions/workflows/check.yml/badge.svg)](https://github.com/BogomSPB/BOGOM-OS/actions/workflows/check.yml) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
-
-**BOGOM OS** is a local runtime for one core and multiple virtual bodies. When the body changes, the core checks which commands and sensors are available and keeps observations tied to their original world.
-
-This developer alpha runs on macOS and Linux. The desktop requires macOS 14+ with Metal. Physical robot control and USB boot are planned.
+The developer alpha runs on macOS and Linux. The desktop requires macOS 14+ with Metal. The robots in the cover animation are visual concepts. Physical robot control is planned.
 
 ## Inside CORE
 
@@ -48,16 +43,6 @@ These projections show actual Text3D output. MOTION controls joints for supporte
 
 [Five Text3D prompts and their part counts](BOGOM-INTELLIGENCE/TEXT3D.md)
 
-<details>
-<summary>Moving between devices · concept animation</summary>
-
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/poster.png">
-  <img src="docs/assets/transfer.gif" width="640" alt="BOGOM OS concept. A particle core moves from a computer to a quadruped, a robot arm, a humanoid and a virtual avatar.">
-</picture>
-
-</details>
-
 [14 modules](versions.json) · [Desktop](BOGOM-APP/presence-macos) · [Text3D](BOGOM-INTELLIGENCE/gpu/text3d) · [BOGOM MOTION](BOGOM-MOTION) · [BOGOM INTELLIGENCE](BOGOM-INTELLIGENCE)
 
 ## Build and test
@@ -77,3 +62,5 @@ Help by reporting a run, writing a test or improving the documentation. Russian 
 ---
 
 **Andrey Kuznetsov (Bogom)**　·　[License](LICENSE)　·　[Report an issue](https://github.com/BogomSPB/BOGOM-OS/issues)
+
+[Roadmap](ROADMAP.md) · [Discussions](https://github.com/BogomSPB/BOGOM-OS/discussions/18) · [CI](https://github.com/BogomSPB/BOGOM-OS/actions/workflows/check.yml) · [AGPL-3.0-only](LICENSE)
