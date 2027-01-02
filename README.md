@@ -23,6 +23,16 @@ BOGOM INTELLIGENCE connects an object’s name to its shape and remembers what h
 
 Before a trial, the core predicts how a change in conditions will affect its choice. It then compares the result with its prediction. When the evidence is insufficient, it can ask for another observation or defer the decision.
 
+## Support BOGOM OS
+
+We need your **financial support**. Donations help us develop BOGOM OS, rent servers and buy equipment for experiments.
+
+We also need **computing resources** to train models and test new algorithms. If you can offer us time on a GPU server, we’d be grateful.
+
+**We’d be delighted to accept a donated robot for our experiments with BOGOM OS.**
+
+[Donate](https://bogomspb.github.io/BOGOM-OS/demo.html#support) · [Contact us](mailto:bogom@vk.com)
+
 ## One mind. Many bodies.
 
 One part of our research focuses on preserving and transferring experience across physical and virtual bodies.
