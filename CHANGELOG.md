@@ -1,5 +1,19 @@
 # Changelog · Изменения
 
+## 2.2.0-alpha.2 · Developer alpha / Альфа-версия для разработчиков
+
+- BOGOM INTELLIGENCE can identify intermediate goals, choose skills to practise, adjust difficulty and compare learning methods on later virtual tasks. If a route fails, the core can try another or pause.
+- The core can select which parts of an episode to retain, resume a goal after a restart and use an older solution as a proposal. It checks the current conditions and records the cost of preparing for future requests.
+- The virtual gripper distinguishes measured compression levels from predictions. Motion review can flag a loss of precision even when both predictions are within tolerance.
+- Text3D keeps the rocket body intact and places the requested number of fins on each rocket. Adding fins to a saved rocket preserves existing parts.
+
+- BOGOM INTELLIGENCE выделяет промежуточные цели, выбирает навыки для практики, меняет сложность и сравнивает способы обучения на следующих виртуальных задачах. Если путь не сработал, ядро может попробовать другой или остановиться.
+- Ядро выбирает, какие части истории сохранить, возвращается к цели после перезапуска и использует давнее решение как подсказку. Оно перепроверяет условия и учитывает затраты на подготовку к будущим просьбам.
+- Виртуальный захват различает измеренные и расчётные уровни сжатия. При проверке движения ядро отмечает потерю точности, даже если оба прогноза укладываются в допуск.
+- Text3D сохраняет корпус и размещает заданное число стабилизаторов на каждой ракете. Добавление стабилизаторов к сохранённой ракете оставляет прежние детали на месте.
+
+[CORE guide](CORE.md) · [Руководство](CORE.ru.md) · [BOGOM INTELLIGENCE](BOGOM-INTELLIGENCE/README.md) · [Text3D](BOGOM-INTELLIGENCE/TEXT3D.md)
+
 ## 2.2.0-alpha.1 · Developer alpha / Альфа-версия для разработчиков
 
 - BOGOM INTELLIGENCE connects a name, a 3D shape, the actions performed on it and the source of each observation. Corrections preserve earlier records across restarts.

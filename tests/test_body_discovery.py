@@ -12,12 +12,12 @@ import unittest
 root=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(root/p) for p in ('BOGOM-CORE/v2','BOGOM-MEMORY/v2','BOGOM-INTELLIGENCE','BOGOM-MOTION')]
 from intelligence import Intelligence
-from body_discovery import Bench
+from body_discovery import Bench,LEGACY,investigate
 from body_fixture import BodyCell
 from body_memory import BodyJournal,replay_body
-from body_dialogue import answer_body
+from body_dialogue import answer_body,law_text
 from load_evidence import balance_load
-from response_law import EXAM,discover,predict
+from response_law import EXAM,discover,predict,point_check
 from object_memory import Condition,ObjectView
 from object_reasoning import Interaction
 from particle_body import ParticleBody
@@ -29,6 +29,81 @@ def run(body='parallel',session='run',seed=8911,db=None,**kwargs):
 
 
 class BodyTests(unittest.TestCase):
+    def test_returned_formula_is_not_a_certificate_for_unseen_depth(self):
+        class Ridge(BodyCell):
+            def force(self,x):
+                return super().force(x)+.004*max(0.,1-abs(x-1.05)/.08)
+        with tempfile.TemporaryDirectory() as tmp:
+            db=BodyJournal(tmp)
+            run(session='start',db=db)
+            before=run(session='ordinary',db=db)
+            self.assertNotIn(21,before['law']['observed_levels'])
+            self.assertFalse(before['law']['continuous_range_confirmed'])
+            changed=Ridge('parallel','shift',8911)
+            r=Intelligence.discover_body(changed.bench,changed.sample,journal=db,target_level=21)
+            law=r['law']
+            self.assertEqual((law['exam_status'],law['status']),('validated','refuted'))
+            self.assertEqual(law['extra_readings'],3)
+            self.assertNotIn(21,law['confirmed_levels'])
+            self.assertTrue(all(x['stage']=='target' and x['forecast_n']==law['target_check']['forecast_n']
+                                for x in r['log'][-3:]))
+            self.assertEqual(BodyJournal(tmp).latest(),r)
+            self.assertIn('опровергли',law_text(r))
+            fresh=BodyCell('parallel','back',8911)
+            back=Intelligence.discover_body(fresh.bench,fresh.sample,journal=db,target_level=21)
+            self.assertEqual(back['law']['prior'],'ordinary')
+            self.assertEqual(back['law']['target_check']['status'],'confirmed')
+            self.assertFalse(back['command_ready'])
+
+    def test_check_depth_reuses_only_current_measurements(self):
+        for j in (0,4,EXAM[0],30):
+            cell=BodyCell('tendon','trial',142)
+            r=Intelligence.discover_body(cell.bench,cell.sample,target_level=j)
+            self.assertEqual(r['law']['extra_readings'],0)
+            self.assertIn(j,r['law']['confirmed_levels'])
+            self.assertEqual(r,replay_body(r,[]))
+            r['law']['target_check']['status']='refuted'
+            with self.assertRaises(ValueError):
+                replay_body(r,[])
+        failed=BodyCell('hand','trial',143,fault='change')
+        f=Intelligence.discover_body(failed.bench,failed.sample,target_level=20)
+        self.assertEqual(f['law']['extra_readings'],0)
+        self.assertEqual(f['law']['status'],'refuted')
+
+    def test_uncertain_or_inconsistent_plate_is_not_confirmation(self):
+        self.assertEqual(point_check(7,[.1015]*3,.1)['status'],'uncertain')
+        self.assertEqual(point_check(7,[.1015]*300,.1)['status'],'uncertain')
+        with self.assertRaises(ValueError):
+            point_check(7,[.1,.1006],.1)
+        for level in (-1,31,True,2.7,'5'):
+            cell=BodyCell('parallel','bad',906)
+            with self.assertRaises(ValueError):
+                Intelligence.discover_body(cell.bench,cell.sample,target_level=level)
+            self.assertEqual(cell.seq,0)
+
+    def test_old_body_log_replays_without_inventing_coverage(self):
+        cell=BodyCell('parallel','previous',15)
+        old=investigate(cell.bench,cell.sample,schema=LEGACY)
+        self.assertEqual(replay_body(old,[]),old)
+        self.assertNotIn('confirmed_levels',old['law'])
+        self.assertIn('старой записи',law_text(old))
+        old['law']['confirmed_levels']=[0,5]
+        with self.assertRaises(ValueError):
+            replay_body(old,[])
+
+    def test_direct_plate_request_and_no_implicit_rounding(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            brain=Intelligence.__new__(Intelligence)
+            brain.folder=Path(tmp)
+            brain.enabled=True
+            brain.phase='ready'
+            cmd='проверь сжатие на 0,85 мм'
+            self.assertIsNone(answer_body(brain,cmd+'?',cmd))
+            self.assertIn('шагом',answer_body(brain,cmd.replace('85','83'),cmd))
+            self.assertFalse(list(Path(tmp).iterdir()))
+            self.assertIn('подтвердился',answer_body(brain,cmd,cmd))
+            self.assertEqual(BodyJournal(tmp).latest()['law']['target_level'],17)
+
     def test_map_blind_permutations(self):
         for body in ('hand','tendon','parallel'):
             for seed in range(6):

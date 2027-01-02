@@ -12,7 +12,8 @@ from semantic_memory import encode
 
 
 def proposal(api,result,samples,spec,lessons,scope):
-    out = route(result['model'],result.get('groups',{}),samples,spec,lessons,scope)
+    out = route(result['model'],result.get('groups',{}),samples,spec,lessons,scope,
+                episode=result['episode'])
     if out['status']=='no_plan':
         advise(api,result,samples,out,lessons)
     out.update(episode=result['episode'],observed=False,external='not_requested')
@@ -31,7 +32,13 @@ def preview(api,episode,scope,goal,options):
         return hold('skill_unavailable',episode=episode)
     spec = task(result['model'],result.get('groups',{}),goal,**options)
     spec['skills'] = None if requested is None else list(requested)
-    return proposal(api,result,samples,spec,lessons,setup['scope'])
+    plan = proposal(api,result,samples,spec,lessons,setup['scope'])
+    if plan['status']=='no_plan' and requested is None and not setup['previous']:
+        from inner_experience import remembered
+        seed = remembered(api,episode,setup,samples,spec)
+        if seed:
+            plan['experience'] = dict(seed['experience'],alternative=dict(kind='no_plan'))
+    return plan
 
 
 class Check(Audit):
@@ -127,10 +134,28 @@ def solve(api,episode,scope,goal,read,reference,budget,attempts,options,previous
                 previous = None
             else:
                 branch = sequential(model,samples,plan)
-                if not branch:
-                    return stop('no_plan',proposal=plan)
                 needed = 2*(len(branch)+1)
-                audit = Check(plan,branch,None,'exploration')
+                audit = Check(plan,branch,None,'exploration') if branch else None
+            # До первого чтения уже известно, как поступили бы без возврата
+            # к прежнему способу. Явный выбор навыков и готовый путь приоритетны.
+            if (validity=='pending' and not log and attempts>1 and not returning
+                    and requested is None and not setup['previous']):
+                from inner_experience import remembered
+                from inner_recovery import recover
+                seed = remembered(api,episode,setup,samples,spec,budget=budget)
+                if seed and seed['reference']==reference.root:
+                    alternative = dict(kind='no_plan')
+                    if audit:
+                        alternative = dict(kind=audit.report['kind'],needed=needed)
+                        if 'word' in audit.report:
+                            alternative['word'] = audit.report['word']
+                        if needed>budget:
+                            alternative['kind'] = 'budget'
+                    seed['experience']['alternative'] = alternative
+                    answer = recover(api,episode,scope,read,reference,budget,seed)
+                    return dict(answer,attempts=log,joint_checks=tested)
+            if audit is None:
+                return stop('no_plan',proposal=plan)
         if spent+needed>budget:
             return stop('budget',needed=needed,proposal=plan)
         audit.report['reference'] = None if reference is None else reference.root
@@ -159,6 +184,14 @@ def solve(api,episode,scope,goal,read,reference,budget,attempts,options,previous
             scan = bool(record['selected'] or record.get('refuted_prefix') is not None)
             continue
         if record['refuted']:
+            if (record['kind']=='verification' and validity=='pending' and not returning
+                    and requested is None and len(log)+2<=attempts and plan['actions']
+                    and new.get('review')):
+                from inner_detour import assess
+                from inner_recovery import recover, refuted
+                if assess(spec,new['review']['observed'])[0]=='miss':
+                    answer = recover(api,episode,scope,read,reference,budget-spent,refuted(record))
+                    return dict(answer,spent=spent+answer['spent'],attempts=log,joint_checks=tested)
             scan = True
             continue
         if record['kind']=='exploration':
@@ -189,7 +222,11 @@ def resume_task(api,episode,scope,read,reference,budget,attempts):
     r,setup,_ = api._load(episode,scope,current=True)
     if r['status'] not in ('model','budget'):
         return hold(r['status'],episode=episode)
+    if r.get('detour') or r.get('difficulty_trial',{}).get('hit') is False:
+        return api.recover_task(episode,scope,read,reference=reference,budget=budget)
     record = r.get('mission')
+    if record and record.get('proposal',{}).get('detour'):
+        return hold('already_checked',episode=episode,spent=0)
     if not record:
         return hold('no_task',episode=episode)
     returning = None
@@ -204,6 +241,9 @@ def resume_task(api,episode,scope,read,reference,budget,attempts):
     if valid not in ('not_requested','pending'):
         return hold('reference_unverified',episode=episode,external=valid)
     spec = dict(record['proposal']['task'])
+    if record.get('contrast'):
+        return api.verify_subgoal(episode,scope,spec['goal'],read,reference=reference,budget=budget,
+                                  after=spec['after'],limit=spec['limit'],preserve=spec['preserve'])
     if spec.get('skills') is not None and library(api,spec['skills']) is None:
         return hold('skill_unavailable',episode=episode,spent=0)
     spent = 0

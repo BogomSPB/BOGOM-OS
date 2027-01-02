@@ -130,7 +130,8 @@ def history(api,episode,scope):
         row = item.active('inner_result')[0].data
         start = item.active('inner_start')[0].data
         current = start['previous']
-        check = row.get('practice') or row.get('mission')
+        check = (row.get('practice') or row.get('mission') or row.get('future_trial')
+                 or row.get('difficulty_trial'))
         review = row.get('review')
         if not check or not review or not check.get('checked') or 'word' not in check:
             continue
@@ -138,6 +139,14 @@ def history(api,episode,scope):
         # Привязка та же, поэтому всё это одна попытка на копии.
         role = check.get('kind')
         source,request = 'mission',check.get('returned')
+        if 'difficulty_trial' in row:
+            role,source = 'difficulty_trial','automatic'
+        elif item.active('inner_difficulty_receipt'):
+            role,source = 'difficulty_verification','automatic'
+        elif 'future_trial' in row:
+            role,source = 'future_trial','automatic'
+        elif item.active('inner_future_receipt'):
+            role,source = 'future_verification','automatic'
         if 'practice' in row:
             source = selection(check['proposal'])
             request = check['proposal'].get('reason',{}).get('request')
@@ -224,6 +233,11 @@ class Practice(Audit):
 
 
 def run(api,episode,scope,read,**options):
+    if 'reference' in options:
+        if 'programs' in options or 'required' in options:
+            return hold('restricted_practice',spent=0)
+        from inner_learning import run as compare
+        return compare(api,episode,scope,read,**options)
     plan = prepare(api,episode,scope,**options)
     return commit(api,episode,scope,read,plan,Practice)
 

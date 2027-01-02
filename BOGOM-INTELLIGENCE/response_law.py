@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """Вывод локальной зависимости силы от деформации. Только виртуальная мерная плита."""
+from fractions import Fraction
 from itertools import combinations
-from math import isfinite, sqrt
+from math import inf, isfinite, nextafter, sqrt
 from statistics import median
 
 # Базис с размерными коэффициентами. x измерен в мм, F в Н.
@@ -119,3 +120,60 @@ def discover(read,history=()):
     return dict(status=status,terms=terms,tests=tests,probes=len(points),
                 selection=sequence,compatible=len(formulas) if not prior else None,
                 prior=prior['session'] if prior else None,range_mm=[0.,1.5],tolerance_n=TOL)
+
+
+def point_check(index,values,forecast):
+    """Граница для выданного числа на одном уровне. Шум может быть общим."""
+    if not values or any(type(v) not in (int,float) or not isfinite(v)
+                         or not -EPS<=v<=1.5 for v in values):
+        raise ValueError('invalid plate reading')
+    radius = Fraction(str(EPS))
+    lo = Fraction(max(values))-radius
+    hi = Fraction(min(values))+radius
+    if lo>hi:
+        raise ValueError('incompatible plate readings')
+    p = Fraction(forecast)
+    tolerance = Fraction(str(TOL))
+    if max(p-lo,hi-p)<=tolerance:
+        state = 'confirmed'
+    elif max(lo-p,p-hi)>tolerance:
+        state = 'refuted'
+    else:
+        state = 'uncertain'
+    return dict(level=index,depth_mm=index/20,forecast_n=forecast,readings=len(values),
+                interval_n=[nextafter(float(lo),-inf),nextafter(float(hi),inf)],status=state)
+
+
+def scoped_law(read,history,target):
+    """Только показания этого сеанса. Между уровнями форма кривой неизвестна."""
+    observed = {}
+    def collect(index,stage,forecast):
+        value = read(index,stage,forecast)
+        observed.setdefault(index,[]).append(value)
+        return value
+
+    law = discover(collect,history)
+    exam = law['status']
+    terms = law['terms']
+    checks = []
+    extra = 0
+    if terms:
+        law['domain_mm'] = law.pop('range_mm')
+        # Целевая проба допустима лишь после фиксации формулы и прохождения экзамена.
+        if exam=='validated' and target is not None and target not in observed:
+            forecast = predict(terms,target/20)
+            for _ in range(3):
+                collect(target,'target',forecast)
+                extra += 1
+        checks = [point_check(j,observed[j],predict(terms,j/20)) for j in sorted(observed)]
+    confirmed = [r['level'] for r in checks if r['status']=='confirmed']
+    requested = next((r for r in checks if r['level']==target),None)
+    if exam=='validated':
+        if any(r['status']=='refuted' for r in checks):
+            law['status'] = 'refuted'
+        elif requested and requested['status']!='confirmed':
+            law['status'] = 'uncertain'
+    law.update(exam_status=exam,observed_levels=sorted(observed),confirmed_levels=confirmed,
+               points=checks,error_bound_n=EPS,continuous_range_confirmed=False,
+               target_level=target,target_check=requested,extra_readings=extra)
+    return law

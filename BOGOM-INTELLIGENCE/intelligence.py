@@ -201,11 +201,11 @@ class Intelligence:
         return Hypotheses(Meanings(folder))
 
     @staticmethod
-    def inner_world(folder):
+    def inner_world(folder,*,case_bytes=None):
         """Прогноз и проверка цепочек действий по общей памяти событий."""
         from inner_memory import InnerWorlds
         from semantic_memory import Meanings
-        return InnerWorlds(Meanings(folder))
+        return InnerWorlds(Meanings(folder),case_bytes=case_bytes)
 
     @staticmethod
     def explain_event(folder,name,scope,read,*,roots,values=None,budget=252,extra_mount=None):
@@ -266,12 +266,12 @@ class Intelligence:
         return Transfer(station,body,seed,model)
 
     @staticmethod
-    def discover_body(bench,sensor,*,journal=None):
+    def discover_body(bench,sensor,*,journal=None,target_level=None):
         """Изолированные пробы. Не подключается к приводу устройства."""
         from body_discovery import investigate
         if journal is not None:
-            return journal.study(bench,sensor)
-        return investigate(bench,sensor)
+            return journal.study(bench,sensor,target_level=target_level)
+        return investigate(bench,sensor,target_level=target_level)
 
     @staticmethod
     def imagine(scope,sensor,*,journal=None):
@@ -455,7 +455,7 @@ class Intelligence:
         except OSError:pass
 
     def summary(self):
-        return dict(version='2.2.0-alpha.1',pid=self.pid,updated=time.time(),state=self.phase,error=self.error,
+        return dict(version='2.2.0-alpha.2',pid=self.pid,updated=time.time(),state=self.phase,error=self.error,
                     enabled=self.enabled,prior=self.gpu["checksum"] if self.gpu else None,
                     language=self.language.summary() if self.language else None,
                     streams={k:v.status() for k,v in self.current.items()})

@@ -13,7 +13,7 @@ from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'BOGOM-INTELLIGENCE'))
 from deliberation import Deliberation
 from intelligence import Intelligence
-from motion_review import paths, separation
+from motion_review import distance_change, paths, score, separation
 from world_dialogue import answer_world, explain
 from world_fixture import WorldCell
 from world_memory import Worlds, replay_world, retain
@@ -40,6 +40,41 @@ class Twist(WorldCell):
 
 
 class MotionReviewTests(unittest.TestCase):
+    def test_distance_can_worsen_even_inside_tolerance(self):
+        event=dict(previous_forecast=dict(item=[.02,0,0]),forecast=dict(item=[.05,0,0]),
+                   reading=dict(object_motion=[0,0,0]))
+        counts=score([event],'item','object_motion')
+        self.assertEqual((counts['missed'],counts['harmed']),(0,0))
+        self.assertEqual(counts['distance']['farther_within'],1)
+        event['forecast'],event['previous_forecast']=event['previous_forecast'],event['forecast']
+        self.assertEqual(score([event],'item','object_motion')['distance']['closer'],1)
+        del event['previous_forecast']
+        self.assertEqual(sum(score([event],'item','object_motion')['distance'].values()),0)
+
+    def test_projection_is_strict_and_uses_each_coordinate_bound(self):
+        x=(.004,.004,0)
+        self.assertEqual(distance_change(x,ZERO,(.001,.001,0)),'uncertain')
+        self.assertEqual(distance_change(x,ZERO,(.001,.0009,0)),'closer')
+        self.assertEqual(distance_change(ZERO,x,(.001,.0009,0)),'farther')
+        self.assertEqual(distance_change(x,list(x),ZERO),'same')
+        with self.assertRaises(ValueError):
+            distance_change(x,ZERO,(0,0,float('nan')))
+
+    def test_partial_gain_and_precision_loss_do_not_promote_the_whole_model(self):
+        cell=WorldCell('parallel','mixed',105883,change='compensated',layout='open',noise=6)
+        r=self.study(cell)
+        review=r['motion_review']['versions'][-1]
+        self.assertEqual(r['status'],'reached')
+        self.assertEqual(review['status'],'precision_loss')
+        self.assertGreater(review['hand']['corrected'],0)
+        self.assertEqual(review['item']['harmed'],0)
+        self.assertGreater(review['item']['distance']['farther_within'],0)
+        self.assertEqual(retain([],r),[])
+        self.assertIn('дальше от результата',explain(r))
+        review['item']['distance']['farther_within']=0
+        with self.assertRaises(ValueError):
+            replay_world(r,[])
+
     def study(self, cell):
         r=Intelligence.imagine(cell.scope,cell.sample)
         self.assertEqual(len(r['steps']),cell.moves)

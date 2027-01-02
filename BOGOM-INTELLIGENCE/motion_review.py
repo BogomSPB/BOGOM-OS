@@ -11,7 +11,8 @@ from world_influence import camera_agrees, fault, floor_check, location
 from world_intervention import capture, read_floor
 from world_model import AXES, ERROR, ZERO, Dynamics, Reading, add, delta, observe, scale, vector
 
-SCHEMA = 'bogom.motion-review/1'
+LEGACY = 'bogom.motion-review/1'
+SCHEMA = 'bogom.motion-review/2'
 NOISE = Fraction(1, 1000)  # Граница одной координаты object_motion в WorldCell.
 
 
@@ -140,9 +141,27 @@ def within(prediction, actual):
     return 'uncertain'
 
 
-def score(events, key, channel):
+def distance_change(before, after, reading):
+    """Знак разности квадратов ошибок в одном и том же измеренном исходе."""
+    if not all(vector(v) for v in (before,after,reading)):
+        raise ValueError('invalid comparison vectors')
+    if before==after or tuple(before)==tuple(after):
+        return 'same'
+    # Квадраты неизвестной координаты сокращаются. Для оставшейся линейной
+    # формы худшее отклонение на параллелепипеде равно сумме по координатам.
+    center = width = Fraction(0)
+    for old,new,raw in aligned(before,after,reading):
+        b,p,y = (Fraction(str(x)) for x in (old,new,raw))
+        center += (p-b)*(2*y-b-p)
+        width += 2*abs(p-b)*NOISE
+    return 'closer' if center>width else 'farther' if center < -width else 'uncertain'
+
+
+def score(events, key, channel, *, compare_distance=True):
     # Сравниваем только прогнозы, сохранённые до очередного действия.
     counts = dict(corrected=0, harmed=0, missed=0, uncertain=0)
+    if compare_distance:
+        counts['distance'] = dict(closer=0,farther=0,same=0,uncertain=0,farther_within=0)
     for event in events:
         fact = event['reading'][channel]
         new = within(event['forecast'][key], fact)
@@ -151,6 +170,10 @@ def score(events, key, channel):
         counts['harmed'] += old == 'hit' and new == 'miss'
         counts['missed'] += new == 'miss'
         counts['uncertain'] += 'uncertain' in (old,new)
+        if compare_distance and 'previous_forecast' in event:
+            sign = distance_change(event['previous_forecast'][key],event['forecast'][key],fact)
+            counts['distance'][sign] += 1
+            counts['distance']['farther_within'] += sign=='farther' and old==new=='hit'
     return counts
 
 
@@ -158,6 +181,9 @@ class MotionReview:
     """Результаты диагностики не разрешают команд и не изменяют историю."""
 
     def __init__(self, record):
+        self.schema = SCHEMA if record is None else record['motion_review']['schema']
+        if self.schema not in (SCHEMA,LEGACY):
+            raise ValueError('unknown motion review')
         self.saved = None if record is None else record['motion_review']['pairs']
         self.pairs = []
 
@@ -174,7 +200,7 @@ class MotionReview:
         start = monitor.rows[-1]['raw']['before']
         programs = paths(q.signal) + extra_paths(q.signal)
         axis = scale(q.signal, 1/dist(q.signal,ZERO))
-        key = digest([SCHEMA, monitor.binding, monitor.rows[-1]['key'], start,
+        key = digest([self.schema, monitor.binding, monitor.rows[-1]['key'], start,
                       session.versions[-1], programs])
         saved = None
         if self.saved is not None:
@@ -214,8 +240,8 @@ class MotionReview:
                          and data['events'][s-1]['forecast']['version'] == n]
             disputed = [s for s in sequences if not verified[s]]
             settled = [data['events'][s-1] for s in sequences if verified[s]]
-            hand = score(settled, 'hand', 'encoder')
-            item = score(settled, 'item', 'object_motion')
+            hand = score(settled, 'hand', 'encoder',compare_distance=self.schema==SCHEMA)
+            item = score(settled, 'item', 'object_motion',compare_distance=self.schema==SCHEMA)
             pair = by_version.get(n, {})
             if disputed:
                 state = 'conflicting_measurements'
@@ -225,6 +251,8 @@ class MotionReview:
                 state = 'regressed'
             elif hand['missed'] or item['missed']:
                 state = 'missed'
+            elif any(r.get('distance',{}).get('farther_within') for r in (hand,item)):
+                state = 'precision_loss'
             elif (len(settled) < 2 or hand['uncertain'] or item['uncertain']
                   or pair.get('status') != 'compared'):
                 state = 'insufficient_evidence'
@@ -236,5 +264,5 @@ class MotionReview:
                 state = 'no_demonstrated_gain'
             reviews.append(dict(version=n, status=state, observations=len(settled),
                                 hand=hand, item=item, disputed=disputed))
-        return dict(schema=SCHEMA, pairs=self.pairs, versions=reviews, command_ready=False,
+        return dict(schema=self.schema, pairs=self.pairs, versions=reviews, command_ready=False,
                     virtual_attempts=sum(len(path) for p in self.pairs for path in p['raw']))

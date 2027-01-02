@@ -6,12 +6,13 @@ from hashlib import sha256
 import json
 import sqlite3
 
-from body_discovery import Bench,Probe,Feedback,SCHEMA,investigate
+from body_discovery import Bench,Probe,Feedback,LEGACY,SCHEMA,investigate
 from experiment_memory import encode
 
 
 def replay_body(record,history,reference=None):
-    if (type(record) is not dict or record.get('schema')!=SCHEMA or
+    if (type(record) is not dict or record.get('schema') not in (LEGACY,SCHEMA)
+            or type(record.get('law')) is not dict or
             not 1<=len(record['log'])<=240 or len(encode(record))>300000):
         raise ValueError('bad body episode')
     spec=Bench(**record['bench'])
@@ -21,7 +22,8 @@ def replay_body(record,history,reference=None):
         if not row:
             raise ValueError('truncated body episode')
         return Feedback(Probe(**row['probe']),**row['reading'])
-    fresh=investigate(spec,read,history,reference)
+    fresh=investigate(spec,read,history,reference,schema=record['schema'],
+                      target_level=record['law'].get('target_level'))
     if encode(fresh)!=encode(record):
         raise ValueError('body replay mismatch')
     return fresh
@@ -31,6 +33,10 @@ def remember(previous,result):
     law=result['law']
     prior=law['prior']
     if law['status']=='refuted':
+        if law.get('exam_status')=='validated':
+            # Местное опровержение не уничтожает прошлую гипотезу.
+            # Следующий опыт заново проверит её на своей накладке.
+            return previous
         return [r for r in previous if r['session']!=prior]
     if law['status']!='validated':
         return previous
@@ -83,14 +89,14 @@ class BodyJournal:
             row=db.execute('SELECT scope FROM episodes ORDER BY id DESC LIMIT 1').fetchone()
             return self.history(db,row[0])[2] if row else None
 
-    def study(self,bench,sensor):
+    def study(self,bench,sensor,*,target_level=None):
         if type(bench) is not Bench:
             raise ValueError('invalid body')
         scope=encode(bench.scope())
         with closing(self.connect()) as db:
             last_id,prior,previous=self.history(db,scope)
         reference=reference_of(previous)
-        report=investigate(bench,sensor,prior,reference)
+        report=investigate(bench,sensor,prior,reference,target_level=target_level)
         checked=replay_body(report,prior,reference)
         with closing(self.connect()) as db,db:
             db.execute('BEGIN IMMEDIATE')

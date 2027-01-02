@@ -30,7 +30,7 @@ def task(model,groups,goal,*,via=(),ordered=True,after=(),limit=12,preserve=None
                 simultaneous=list(simultaneous),checks=checks,advice=advice)
 
 
-def route(model,groups,samples,spec,lessons=(),scope=None):
+def route(model,groups,samples,spec,lessons=(),scope=None,*,episode=None):
     after = tuple(spec['after'])
     goals = spec['via']
     end,locks = spec['goal'],spec['preserve'] or {}
@@ -108,10 +108,20 @@ def route(model,groups,samples,spec,lessons=(),scope=None):
 
     if answer and lessons:
         from inner_composition import compose
-        preferred = compose(model,groups,lessons,scope,start,exits,advance,full,targets,len(answer))
+        from inner_subgoal import continuation
+        preferred = continuation(model,lessons,scope,spec,start[0],len(answer),episode)
+        if preferred is None:
+            preferred = compose(model,groups,lessons,scope,start,exits,advance,full,targets,len(answer))
         if preferred:
             answer,details = preferred
             base.update(details)
+    if not goals and len(answer)>1 and not base.get('parts'):
+        # Заданные этапы и применение готового навыка имеют приоритет.
+        from inner_subgoal import discover
+        checkpoint = discover(model,start[0],allowed,targets,spec,answer)
+        base['subgoal'] = checkpoint
+        if checkpoint['status']=='candidate':
+            answer = tuple(checkpoint['prepare']+checkpoint['finish'])
     words = after+answer
     steps = forecast(model,words,samples)
     if base.get('parts'):

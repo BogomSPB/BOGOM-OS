@@ -17,9 +17,11 @@ Our goal is to create an **artificial mind** that can explore the world, set its
 
 In simulation, the core can [remember an object and revise its description](tests/test_semantic_memory.py) and [compare a prediction with the outcome](tests/test_inner_explanation.py). You can also [restart the core offline](tools/check.py), [check eight predictions after a restart](BOGOM-INTELLIGENCE/README.md) and [build five shapes with Text3D](BOGOM-INTELLIGENCE/TEXT3D.md).
 
+Try [resuming a goal after a restart](tests/test_inner_projects.py), [choosing a practice level](tests/test_inner_difficulty.py) or [checking an older solution against a new task](tests/test_inner_experience.py).
+
 The [virtual room](BOGOM-CONNECTORS/virtual_room.py) shows two confirmed turns and a stop when the active device changes. Explore the [motion experiments](tools/behavior) and the [tests for restoring predictions](tests/test_intelligence.py).
 
-[Download the release](https://github.com/BogomSPB/BOGOM-OS/releases/tag/v2.2.0-alpha.1) · [Get started](CORE.md) · [BOGOM Research](https://github.com/BogomSPB/BOGOM-Research)
+[Download the release](https://github.com/BogomSPB/BOGOM-OS/releases/tag/v2.2.0-alpha.2) · [Get started](CORE.md) · [BOGOM Research](https://github.com/BogomSPB/BOGOM-Research)
 
 ### Next steps
 
@@ -57,9 +59,11 @@ Physical actuation, open-ended dialogue and booting directly into BOGOM OS each 
 
 В симуляции ядро умеет [запоминать предмет и уточнять его описание](tests/test_semantic_memory.py), а также [сверять прогноз с результатом](tests/test_inner_explanation.py). Можно [перезапустить ядро без сети](tools/check.py), [проверить восемь прогнозов после перезапуска](BOGOM-INTELLIGENCE/README.md#опыт-тела) и [собрать пять фигур в Text3D](BOGOM-INTELLIGENCE/TEXT3D.md).
 
+Проверьте, как ядро [возвращается к цели после перезапуска](tests/test_inner_projects.py), [выбирает сложность упражнения](tests/test_inner_difficulty.py) и [проверяет давнее решение в новой задаче](tests/test_inner_experience.py).
+
 В [виртуальной комнате](BOGOM-CONNECTORS/virtual_room.py) ядро подтверждает два поворота и останавливает выполнение команд при смене устройства. Можно изучить [опыты с движением](tools/behavior) и [проверки восстановления прогнозов](tests/test_intelligence.py).
 
-[Скачать выпуск](https://github.com/BogomSPB/BOGOM-OS/releases/tag/v2.2.0-alpha.1) · [Первый запуск](CORE.ru.md) · [BOGOM Research](https://github.com/BogomSPB/BOGOM-Research/blob/main/README.ru.md)
+[Скачать выпуск](https://github.com/BogomSPB/BOGOM-OS/releases/tag/v2.2.0-alpha.2) · [Первый запуск](CORE.ru.md) · [BOGOM Research](https://github.com/BogomSPB/BOGOM-Research/blob/main/README.ru.md)
 
 ### Ближайшие задачи
 

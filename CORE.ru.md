@@ -1,4 +1,4 @@
-# BOGOM CORE 2.2.0-alpha.1 · нейтральное ядро
+# BOGOM CORE 2.2.0-alpha.2 · нейтральное ядро
 
 [English](CORE.md) · [Лицензия](LICENSE) · [Проверки](tests/test_neutral_boot.py)
 
@@ -6,9 +6,9 @@ CORE работает без личного профиля, SOUL и весов �
 
 ## Первый запуск
 
-Скачайте [ZIP с исходным кодом 2.2.0-alpha.1](https://github.com/BogomSPB/BOGOM-OS/releases/download/v2.2.0-alpha.1/BOGOM-OS-2.2.0-alpha.1.zip) и распакуйте в пустую папку. [Контрольная сумма и описание выпуска](https://github.com/BogomSPB/BOGOM-OS/releases/tag/v2.2.0-alpha.1). Для разработки доступна [ветка main](https://github.com/BogomSPB/BOGOM-OS/tree/main).
+Скачайте [ZIP с исходным кодом 2.2.0-alpha.2](https://github.com/BogomSPB/BOGOM-OS/releases/download/v2.2.0-alpha.2/BOGOM-OS-2.2.0-alpha.2.zip) и распакуйте в пустую папку. [Контрольная сумма и описание выпуска](https://github.com/BogomSPB/BOGOM-OS/releases/tag/v2.2.0-alpha.2). Для разработки доступна [ветка main](https://github.com/BogomSPB/BOGOM-OS/tree/main).
 
-Откройте в терминале папку `BOGOM-OS` с файлом `versions.json`. Выполните `python3 -I -B tools/check.py`. Ожидается `BOGOM OS 2.2.0-alpha.1 OK 2`. [Сообщите результат или ошибку](https://github.com/BogomSPB/BOGOM-OS/issues/1).
+Откройте в терминале папку `BOGOM-OS` с файлом `versions.json`. Выполните `python3 -I -B tools/check.py`. Ожидается `BOGOM OS 2.2.0-alpha.2 OK 2`. [Сообщите результат или ошибку](https://github.com/BogomSPB/BOGOM-OS/issues/1).
 
 Для подробной проверки состояния и перезапуска выполните обе команды в той же папке.
 
@@ -17,7 +17,7 @@ python3 -E -s -S -B BOGOM-CORE/v2/corectl.py status
 python3 -E -s -S -B BOGOM-CORE/v2/local_core.py
 ```
 
-Первая команда выводит JSON. Проверьте поля `core_release` со значением `2.2.0-alpha.1`, `mode` со значением `ready` и `identity` со значением `neutral`. Поле `core_version` обозначает версию протокола 2. Зрение, движение, локальный текст и синхронизация по сети могут быть недоступны. Это ожидаемо.
+Первая команда выводит JSON. Проверьте поля `core_release` со значением `2.2.0-alpha.2`, `mode` со значением `ready` и `identity` со значением `neutral`. Поле `core_version` обозначает версию протокола 2. Зрение, движение, локальный текст и синхронизация по сети могут быть недоступны. Это ожидаемо.
 
 Вторая команда создаёт временную установку, запрашивает статус и открывает установку заново. Поля `new_boot` и `durable_receipt.replayed` должны быть равны `true`. Повторный запрос возвращает сохранённую квитанцию. Поле `personal_profile` остаётся равным `not_opened`. При штатном завершении временные файлы удаляются.
 
@@ -31,6 +31,20 @@ python3 -IB -m unittest discover -s tests -p test_inner_explanation.py
 ```
 
 [Первая проверка](tests/test_semantic_memory.py) связывает придуманное имя с трёхмерной формой, заново открывает память и исправляет описание. [Вторая](tests/test_inner_explanation.py) проверяет прогноз выбора до изменения условий. Успешный запуск каждого набора заканчивается строкой `OK`.
+
+## Как вернуться к цели и проверить давний опыт
+
+Из той же папки запустите три проверки на временных данных.
+
+```sh
+python3 -IB -m unittest discover -s tests -p test_inner_projects.py
+python3 -IB -m unittest discover -s tests -p test_inner_experience.py
+python3 -IB -m unittest discover -s tests -p test_rocket_stabilizers.py
+```
+
+Первая проверка показывает, что происходит с целью после прерывания или отмены. Вторая проверяет, сможет ли ядро найти решение после множества других событий. Старая запись может подсказать следующий шаг. Для подтверждения нужны новые наблюдения на текущей виртуальной копии. Третья проверка сверяет количество и расположение стабилизаторов ракеты в [Text3D](BOGOM-INTELLIGENCE/TEXT3D.md).
+
+При переходе с 2.2.0-alpha.1 сохраните копию журнала и своих фигур. Версия протокола CORE остаётся прежней — 2. Чтобы увидеть исправленное расположение стабилизаторов на старой ракете, создайте её заново и сохраните под другим именем.
 
 ## Переход с 2.1.0-alpha.3
 

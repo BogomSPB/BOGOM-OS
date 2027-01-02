@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """Чтение локальных результатов и явный запуск отдельной симуляции."""
+import re
 import secrets
 import sqlite3
 
@@ -51,6 +52,12 @@ def weight_text(r):
 
 def law_text(r):
     law=r['law']
+    point=law.get('target_check')
+    if point and point['status'] in ('refuted','uncertain'):
+        reason=('показания опровергли прогноз' if point['status']=='refuted'
+                else 'точности показаний недостаточно для проверки прогноза')
+        return (f"На виртуальном стенде при сжатии на {ru(point['depth_mm'],2)} мм "
+                f"{reason}. Сохранённую формулу здесь применять нельзя.")
     if law['status']!='validated':
         return 'Для упругой накладки на виртуальном стенде пока нет зависимости, прошедшей проверку.'
     def label(term):
@@ -60,10 +67,19 @@ def law_text(r):
     formula=' + '.join(f'{ru(c,4)}·{label(term)}' for term,c in law['terms'])
     test=law['tests'][-1]
     lead='Заново проверил сохранённую зависимость' if law['prior'] else 'Подобрал зависимость'
-    return (f"{lead} для упругой накладки на виртуальном стенде. F ≈ {formula}. "
-            "Здесь x — сжатие от 0 до 1,5 мм, F — сила в ньютонах. "
-            f"Проверил на четырёх других глубинах. При {ru(test['depth_mm'],2)} мм "
-            f"ожидал {ru(test['expected_n'],4)} Н, измерил {ru(test['measured_n'],4)} Н.")
+    message=(f"{lead} для упругой накладки на виртуальном стенде. F ≈ {formula}. "
+             "Здесь x — сжатие в миллиметрах, F — сила в ньютонах. "
+             f"При {ru(test['depth_mm'],2)} мм ожидал {ru(test['expected_n'],4)} Н, "
+             f"измерил {ru(test['measured_n'],4)} Н. ")
+    if point:
+        message+=(f"При сжатии на {ru(point['depth_mm'],2)} мм прогноз "
+                  f"{ru(point['forecast_n'],5)} Н подтвердился в пределах допуска. ")
+    if 'confirmed_levels' in law:
+        depths=', '.join(ru(j/20,2) for j in law['confirmed_levels'])
+        message+=f"Подтверждённые глубины в мм — {depths}. "
+    else:
+        message+='В старой записи проверены четыре контрольные глубины. '
+    return message+'Между проверенными точками точность неизвестна.'
 
 
 def differences(r):
@@ -92,6 +108,14 @@ def answer_body(brain,raw,normalized):
                 f"по высоте от {bottom:.0%} до {top:.0%}, считая от нижнего левого угла. "
                 "Это внешняя рамка проекции. Внутри неё бывают пустые места.")
     launch=START.get(text)
+    target=None
+    requested=re.fullmatch(r'проверь сжатие на ([01])(?:[.,]([0-9]{1,2}))? мм[.!]?',raw.strip().lower())
+    if requested:
+        value=int(requested[1])*100+int((requested[2] or '').ljust(2,'0'))
+        if value>150 or value%5:
+            return 'Выбери сжатие от 0 до 1,50 мм с шагом 0,05 мм.'
+        launch='parallel'
+        target=value//5
     if text in ('где границы твоего тела','покажи границы своего тела','какие части тела ты контролируешь'):
         show=motion_text
     elif text in ('какую закономерность ты открыл','какие физические закономерности ты открыл',
@@ -102,7 +126,7 @@ def answer_body(brain,raw,normalized):
     elif text in ('что изменилось в твоем теле','что изменилось в движении кисти'):
         show=differences
     elif launch:
-        show=motion_text
+        show=motion_text if target is None else law_text
     else:
         return None
     if any(c in raw for c in '«»"“”'):
@@ -117,7 +141,7 @@ def answer_body(brain,raw,normalized):
             # При повторе на этом же устройстве сохраняется механика, шум новый.
             cell=BodyCell(launch,secrets.token_hex(10),{'parallel':181,'tendon':182,'hand':183}[launch],
                           surface={'parallel':0,'tendon':1,'hand':3}[launch],noise=secrets.randbits(62))
-            result=brain.discover_body(cell.bench,cell.sample,journal=db)
+            result=brain.discover_body(cell.bench,cell.sample,journal=db,target_level=target)
         else:
             result=db.latest()
         return show(result) if result else EMPTY

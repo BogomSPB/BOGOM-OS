@@ -5,7 +5,7 @@
   </picture>
 </a>
 
-<p align="center"><a href="https://github.com/BogomSPB/BOGOM-OS/releases/download/v2.2.0-alpha.1/BOGOM-OS-2.2.0-alpha.1.zip">Download</a> · <a href="CORE.md">Get started</a> · <a href="ROADMAP.md#roadmap">Roadmap</a> · <a href="#support-bogom-os">Support</a> · <a href="README.ru.md">Русский</a></p>
+<p align="center"><a href="https://github.com/BogomSPB/BOGOM-OS/releases/download/v2.2.0-alpha.2/BOGOM-OS-2.2.0-alpha.2.zip">Download</a> · <a href="CORE.md">Get started</a> · <a href="ROADMAP.md#roadmap">Roadmap</a> · <a href="#support-bogom-os">Support</a> · <a href="README.ru.md">Русский</a></p>
 
 # Building an Artificial Mind
 
@@ -22,6 +22,8 @@ The core runs locally on macOS and Linux, offline and without a personal profile
 BOGOM INTELLIGENCE connects an object’s name to its shape and remembers what happened when it interacted with the object. If a description is corrected, both versions remain in memory across restarts.
 
 Before a trial, the core predicts how a change in conditions will affect its choice. It then compares the result with its prediction. When the evidence is insufficient, it can ask for another observation or defer the decision.
+
+In a virtual task, the core can break a goal into steps and choose how difficult the next exercise should be. After a break, it can find an earlier solution and test whether it still works under the current conditions.
 
 ## Support BOGOM OS
 

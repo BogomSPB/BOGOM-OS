@@ -6,6 +6,16 @@ from inner_memory import InnerWorlds
 from inner_shape import context, groups, name, observer
 
 TITLE = r'[«"]([^»"]{1,80})[»"]'
+SAVED_CASE = re.compile(r'(?:что осталось от последней просьбы|на чем остановилась проверка просьбы) в модели '+TITLE)
+FUTURE = re.compile(r'(чему (?:тебе )?стоит научиться|какой навык пригодится|что дало обучение для будущих задач) в модели '+TITLE)
+DIFFICULTY = re.compile(r'(какую сложность (?:обучения )?выберешь|какой уровень освоен|как менялась сложность) в модели '+TITLE)
+DETOUR = re.compile(r'(?:как ты нашел другой путь|как удалось достичь цели|нашел ли ты другой способ) в модели '+TITLE)
+EXPERIENCE = re.compile(r'(?:как (?:давний|прошлый) опыт повлиял на (?:выбор|решение)|'
+                        r'какой (?:давний|прошлый) опыт ты учел) в модели '+TITLE)
+INITIATIVE = re.compile(r'(?:что дала (?:твоя )?инициатива|стоит ли готовиться заранее|'
+                        r'почему ты (?:подготовился заранее|решил подождать)) в модели '+TITLE)
+METHOD = re.compile(r'(?:как ты (?:изменил|улучшил) способ обучения|что дала смена способа обучения|'
+                    r'как ты проверил способ обучения) в модели '+TITLE)
 LEARN = re.compile(r'(?:изучи (?:последствия действий с|поведение)|построй модель мира для) '+TITLE)
 GOAL = re.compile(r'(?:(проверь),? )?как открыть проход(?: (10|20|40))? (?:в|у) '+TITLE)
 SHIFT = r'(?:сдвинуть|сдвинь|сдвину) (?:групп[ыу] )?([1-3](?:(?:,? (?:затем |и |потом )?)[1-3]){0,15})'
@@ -16,6 +26,11 @@ PREPARE = re.compile(r'(какую цель (?:ты )?выберешь|выбе�
 THERE_BACK = re.compile(r'(?:(проверь),? )?как открыть и (?:снова )?закрыть проход(?: (10|20|40))? (?:в|у) '+TITLE)
 MISSION = re.compile(r'как в модели '+TITLE+r' (?:получить|достичь) ([^=,]{1,60}) ?= ?([^,]{1,100})')
 REVIEW_TASK = re.compile(r'что показала проверка задачи (в модели|для) '+TITLE)
+CHECKPOINT = r'(какую подцель (?:ты )?выберешь|что нужно сначала|проверь подцель) '
+SUBGOAL = re.compile(CHECKPOINT+r'в модели '+TITLE+
+                     r',? чтобы (?:получить|достичь) ([^=,]{1,60}) ?= ?([^,]{1,100})')
+PASSAGE_GOAL = re.compile(CHECKPOINT+r'для '+TITLE+r',? чтобы открыть проход(?: (10|20|40))?')
+REVIEW_SUBGOAL = re.compile(r'что показала проверка подцели (в модели|для) '+TITLE)
 SKILL = re.compile(r'(какой навык ты запомнил|из чего состоит навык|отзови навык) (в модели|для) '+TITLE)
 REHEARSE = re.compile(r'проверь навык на копии '+TITLE)
 DEFER = re.compile(r'(отложи задачу) (в модели|для) '+TITLE+r' ([^=,]{1,60}) ?= ?([^,]{1,100})')
@@ -72,6 +87,41 @@ def describe(r):
 
 
 def answer(c,text,command):
+    if text in ('что ты сохранил для продолжения','что ты запомнил для продолжения дела',
+                'что осталось в памяти для продолжения','на чем мы остановились'):
+        return history_answer(InnerWorlds(c.memory))
+    saved = SAVED_CASE.fullmatch(text)
+    if saved:
+        return request_trace(InnerWorlds(c.memory),saved[1])
+    initiative = INITIATIVE.fullmatch(text)
+    if initiative:
+        return initiative_answer(InnerWorlds(c.memory),initiative[1])
+    method = METHOD.fullmatch(text)
+    if method:
+        return method_answer(InnerWorlds(c.memory),method[1])
+    detour = DETOUR.fullmatch(text)
+    if detour:
+        return detour_answer(InnerWorlds(c.memory),detour[1])
+    experience = EXPERIENCE.fullmatch(text)
+    if experience:
+        return experience_answer(InnerWorlds(c.memory),experience[1])
+    if text in ('стоит ли продолжать работу','стоит ли продолжать эту идею',
+                'стоит ли продолжать занятие','почему стоит продолжать занятие'):
+        return outlook_answer(InnerWorlds(c.memory).next_project())
+    if text in ('к какой цели ты вернешься','к какой цели вернешься',
+                'какая цель осталась незавершенной','что осталось отложенным после перерыва'):
+        return project_answer(InnerWorlds(c.memory).next_project())
+    difficulty = DIFFICULTY.fullmatch(text)
+    if difficulty:
+        return difficulty_answer(c,difficulty)
+    future = FUTURE.fullmatch(text)
+    if future:
+        return future_answer(c,future)
+    checkpoint = SUBGOAL.fullmatch(text) or PASSAGE_GOAL.fullmatch(text) or REVIEW_SUBGOAL.fullmatch(text)
+    if checkpoint:
+        if checkpoint[1]=='проверь подцель' and not command:
+            return None
+        return subgoal_answer(c,checkpoint)
     choice = (COMPARE_CHOICE.fullmatch(text) or CHOICE_RESULT.fullmatch(text)
               or RESOURCE.fullmatch(text) or VALUE.fullmatch(text))
     if choice:
@@ -273,6 +323,344 @@ def preparation(c,task):
 def moves(plan):
     return ', затем '.join('одновременно ('+', '.join(op)+')' if type(op) is list else op
                            for op in plan['ticks'])
+
+
+def history_answer(api):
+    """Историческая причина и решение на сегодня показываются раздельно."""
+    d = api.next_project()
+    if d['status']=='empty':
+        return project_answer(d)
+    entry = d['deferred'][0] if d['status']=='waiting' else d
+    r = api.case_history(entry['project'],archive=True)
+    if r['status'] not in ('archive','retained'):
+        return project_answer(d)
+    data = r['data']
+    reason = {'start':'выбрал первое занятие','practice':'решил закрепить навык',
+              'advance':'повысил сложность','lower':'снизил сложность',
+              'review':'вернулся к пройденному уровню'}
+    why = reason.get(data['cause']['reason'],'выбрал занятие')
+    source = 'По полному журналу' if r['status']=='archive' else 'По краткой записи'
+    text = f"{source} восстановил предмет «{data['object']['scope']['subject']}». Раньше {why}."
+    trace = data['trace']
+    if trace and trace[-1]['status']=='unconfirmed':
+        count = sum(r[2] for r in trace[-1]['reads'])
+        total = len(data['plan'][-1]['roots'])
+        text += f' Сохранено ответов — {count} из {total}. Итог пробы неизвестен.'
+    evidence = data['evidence']
+    if evidence:
+        text += (f" Для различения версий оставил проб — {len(evidence['indices'])} из "
+                 f"{evidence['used']}. Учёл все затраты на пробы в кадрах — {evidence['spent']}.")
+    return text+' '+project_answer(d)
+
+
+def request_trace(api,title):
+    from inner_initiative import START
+    from inner_memory import term
+    items = api.memory.find(term(title),'inner_start',limit=1)
+    starts = items[0].active(START) if items else []
+    row = next((e for e in reversed(starts) if e.data['phase']=='service'),None)
+    if not row:
+        return 'На этой копии пока нет попыток по просьбе.'
+    r = api.case_history(row.term,archive=True)
+    if not r.get('data'):
+        return 'Нужно сверить историю этой просьбы.'
+    d = r['data']
+    n = len(d['plan']['order'])
+    s = d['step']
+    text = (f"Предмет «{d['object']['scope']['subject']}». Проверено путей — "
+            f"{s['confirmed']} из {n}. Получено ответов — {s['received']}.")
+    if s['state']=='verified_on_copy':
+        text += ' В той попытке результат на копии подтверждён.'
+    else:
+        text += ' Подтверждённого результата просьбы нет.'
+    if s['confirmed']<n:
+        text += ' Про остальные пути итог неизвестен.'
+    return text
+
+
+def initiative_answer(api,title):
+    from information_memory import Scope
+    row = api.latest(title)
+    if row['status']!='model':
+        return 'Нужна актуальная модель с проверенной привязкой.'
+    token = row['episode']
+    setup = api.memory.get(token).active('inner_start')[0].data
+    result = api.initiative_result(token,Scope(**setup['scope']))
+    if result['status']=='unfinished':
+        return 'Проверка прервана или ещё идёт. Итога пока нет.'
+    if result['status']!='history':
+        return 'На этой копии пока не сравнивал подготовку с ожиданием.'
+    if not result['basis']:
+        return 'Основание прежнего выбора изменилось. Нужна новая проверка.'
+    r = result['report']
+    if r['status']=='prepared':
+        return ('Заранее проверил на копии путь «'+' → '.join(r['word'])+'». Потратил '+
+                str(r['spent'])+' тактов. Польза станет понятна после просьбы.')
+    if r['status']=='wait':
+        why = {'cost':'Выгода не покрывала цену пробы.', 'reserve':'Сохранил время в резерве.',
+               'unstable':'На том же пути результат изменился между пробой и просьбой.',
+               'short_history':'Пока мало обращений.', 'no_history':'Пока нет подходящей истории.',
+               'scheduled_wait':'В этом окне предусмотрено ожидание.'}
+        return 'Решил подождать. '+why.get(r['reason'],'Не нашёл полезной предварительной проверки.')
+    if r['verified']:
+        change = ('Предварительная проба изменила порядок попыток.' if r['changed'] else
+                  'Сохранил обычный порядок попыток.')
+        if r.get('recalled'):
+            change = 'Изменил порядок попыток по наблюдению при прошлой просьбе.'
+        timing = 'Уложился в срок.' if r['on_time'] else 'Срок пропущен.'
+        note = ''
+        if r.get('recheck')=='different':
+            note = ' Повтор того же пути дал другой результат. Приостановил подготовку на этой копии.'
+            if r.get('recalled'):
+                note += ' Отложил и перенос подсказок между просьбами.'
+        if r.get('saved') is not None and r['saved']<0:
+            note += ' Лишнее время после просьбы в тактах — '+str(-r['saved'])+'.'
+        elif r['changed'] and r.get('saved') is None:
+            note += ' Точная экономия времени неизвестна.'
+        return (change+' После просьбы подтвердил результат на копии за '+str(r['spent'])+
+                ' тактов. '+timing+' На предварительную пробу ушло '+str(r['preparation'])+' тактов.'+note)
+    return 'Подтверждения на копии нет. Затрачено тактов — '+str(r['spent'])+'.'
+
+
+def method_answer(api,title):
+    from information_memory import Scope
+    row = api.latest(title)
+    while 'episode' in row:
+        token = row['episode']
+        setup = api.memory.get(token).active('inner_start')[0].data
+        if 'learning' in row:
+            break
+        if not setup['previous']:
+            return 'Способы обучения на этой модели пока не сравнивал.'
+        row = api.recall(setup['previous'])
+    else:
+        return 'Не нашёл проверки для этой модели.'
+    result = api.learning_result(token,Scope(**setup['scope']))
+    if result['status']!='assessed':
+        return {'basis_changed':'Основание сравнения отозвано. Нужна новая проверка.',
+                'branch_limit':'Времени на проверку не хватило. Сохранил исходную модель.',
+                'no_holdout':'Не осталось новых вопросов для сравнения.'}.get(
+                    result['status'],'Сравнение не подтверждено.')
+    report = result['learning']
+    p = report['proposal']
+    score = report['score']
+    gain = score['comparison']
+    intro = ('Проверил прежний способ обучения на новом предмете.' if p['phase']=='transfer'
+             else 'По прошлым ошибкам изменил порядок упражнений.')
+    lesson = ' → '.join(p['changed'][0])
+    if p.get('complete_depth'):
+        intro += (f" Времени хватило на все неизученные сочетания длины {p['complete_depth']}. "
+                  f"Проверил {len(p['changed'])}.")
+    ending = {'changed':'Выбрал новый способ.', 'ordinary':'Оставил обычную практику.',
+              'before':'Сохранил исходную модель.'}[score['selected']]
+    if score['selected']=='ordinary' and score['ordinary']['lost']:
+        usual = score['ordinary']
+        ending += (f" В сравнении с исходной моделью обычная практика исправила "
+                   f"{usual['gained']} прогнозов и испортила {usual['lost']}.")
+    if score['net'] is not None and score['net']<=0 and score['difference']>0:
+        ending += ' При заданной цене ответа выигрыш не покрыл затраты.'
+    return (f"{intro} Первая проба «{lesson}». На {gain['count']} новых задачах "
+            f"обычная практика дала {gain['before']} верных прогнозов, новый способ дал {gain['after']}. "
+            f"Исправлено {gain['gained']}, потеряно {gain['lost']}. {ending}")
+
+
+def experience_answer(api,title):
+    """Пояснить записанное решение без новой пробы или подбора задним числом."""
+    from information_memory import Scope
+    row = api.latest(title)
+    if 'episode' not in row:
+        return 'Не нашёл этой модели.'
+    token = row['episode']
+    scope = Scope(**api.memory.get(token).active('inner_start')[0].data['scope'])
+    result = api.recovery_result(token,scope)
+    state = result.get('detour',{})
+    cue = state.get('experience') or state.get('seed',{}).get('experience')
+    if not cue:
+        return 'В последней проверке не вижу подтверждённой связи с давним опытом.'
+    old = ' → '.join(cue['word'])
+    text = f"В событии «{cue['event']}» сработал путь «{old}». С него я начал новую проверку."
+    alternative = cue['alternative']
+    if alternative.get('word') and alternative['kind']!='budget' and alternative['word']!=cue['word']:
+        text += " Без него я бы сначала проверил «"+' → '.join(alternative['word'])+"»."
+    if result['status']=='verified_on_copy':
+        if cue['outcome']!='hit':
+            text += ' Теперь прежний способ не привёл к цели.'
+        return text+' На копии заново подтвердил путь «'+' → '.join(result['actions'])+'».'
+    if state.get('unanswered'):
+        return text+' Пока нет ответа для «'+' → '.join(state['unanswered']['word'])+'».'
+    return text+' Окончательный результат пока не подтверждён.'
+
+
+def detour_answer(api,title):
+    from information_memory import Scope
+    row = api.latest(title)
+    if 'episode' not in row:
+        return 'Не нашёл этой модели.'
+    token = row['episode']
+    scope = Scope(**api.memory.get(token).active('inner_start')[0].data['scope'])
+    result = api.recovery_result(token,scope)
+    if result['status']!='verified_on_copy':
+        return {'paused':'Сохранил проверенные варианты. Для следующей пробы нужен ещё один подход.',
+                'found':'Нашёл возможный путь. Осталось проверить его целиком.',
+                'check_limit':'Исчерпал выделенные пробы. Другой способ пока не подтверждён.',
+                'no_alternative':'Среди проверенных вариантов другой путь пока не нашёл.',
+                'reference_conflict':'Показания разошлись. Принять результат пока нельзя.'}.get(
+                    result['status'],'У меня нет подтверждённого результата такого поиска.')
+    d = result['detour']
+    goal = ', '.join(k+' = '+('да' if v is True else 'нет' if v is False else str(v))
+                     for k,v in result['goal'].items())
+    route = ' → '.join(result['actions'])
+    if not d['changed']:
+        return f'Прежний способ снова сработал на копии. Проверил «{goal}» путём «{route}».'
+    note = ''
+    task = d['checkpoint']
+    if task:
+        note = ' Сначала '+', затем '.join(task['prepare'])+'.'
+        if task['kind']=='history':
+            note += ' Для подготовки сохранил всю последовательность действий.'
+    return (f"Прежний путь «{' → '.join(d['previous'])}» не сработал."+note+
+            f' Для той же цели «{goal}» проверил на копии путь «{route}».')
+
+
+def outlook_answer(d):
+    """Объяснение читается из того же расчёта, что и решение свободного слота."""
+    if d['status']!='ready':
+        return project_answer(d)
+    v = d['decision']
+    if v['action']=='stop':
+        reason = ('Среди оставшихся версий не вижу пути к этому результату.'
+                  if v['reason']=='no_supported_path' else
+                  'С учётом цены проверок продолжение не выгоднее доступной альтернативы.')
+        action = 'Остановился бы. '+reason
+    elif v['action']=='probe':
+        action = f"Сначала сравнил бы оставшиеся версии на копии. Цена проверки — {v['cost']} кадров."
+    else:
+        action = 'Продолжил бы занятие и заново проверил результат на копии.'
+    return (f"Модель «{d['title']}». "+action+
+            f" Осталось версий — {v['denominator']} из {v['initial']}. "
+            f"Оценка выбранного варианта после будущих затрат — {v['total']/v['denominator']:.2f}, "
+            f"при остановке — {v['values']['alternative']}. "
+            'Прошлые расходы не добавляют пользы.')
+
+
+def project_answer(d):
+    """По одному профилю, без подсказки о модели. Вопрос не меняет очередь."""
+    if d['status']=='empty':
+        return 'Открытых учебных целей сейчас нет.'
+    if d['status']=='waiting':
+        first = d['deferred'][0]
+        reason = {'basis_changed':'нужно заново подтвердить основание выбора',
+                  'outside_model':'новое показание не объясняет ни одна из прежних версий',
+                  'terms_changed':'нужно пересмотреть условия оценки',
+                  'reference_conflict':'наблюдатели разошлись в ответах',
+                  'unconfirmed':'попытка уже началась, а её исход неизвестен',
+                  'task_pending':'сначала нужно разобрать поручение',
+                  'assessment_pending':'сначала нужно оценить прошлое занятие',
+                  'superseded':'под этим названием уже другая модель',
+                  'no_history':'прежняя история просьб больше не действует',
+                  'covered':'повторная проверка уже не нужна',
+                  'choice_changed':'новый выбор расходится с прежней целью'}.get(
+                      first['status'],'изменились условия проверки')
+        return f"Помню цель в модели «{first['title']}». Пока отложу её, {reason}."
+    if d['decision']['action']!='continue':
+        return outlook_answer(d)
+    def show(v):
+        return ('да' if v else 'нет') if type(v) is bool else str(v)
+    aim = ', '.join(k+' = '+show(v) for k,v in d['goal'].items())
+    return (f"В модели «{d['title']}» осталось проверить «{aim}» на уровне {d['level']}. "
+            f"Уже подтверждено разных результатов на этой ступени — {d['counts'][d['level']-1]}. "
+            'Для продолжения нужна свежая сверка на копии.')
+
+
+def difficulty_answer(c,query):
+    """Различать выбор сложности и подтверждённое исполнение на копии."""
+    from information_memory import Scope
+    api = InnerWorlds(c.memory)
+    row = api.latest(query[2])
+    if row['status']!='model':
+        return status(row)
+    e = row['episode']
+    scope = Scope(**api.memory.get(e).active('inner_start')[0].data['scope'])
+    if not query[1].startswith('какую'):
+        state = api.difficulty_history(e,scope)
+        if state['status']!='history':
+            return status(state)
+        level = state['mastered']
+        text = (f'Из исходного состояния на копии подтверждён уровень {level}.' if level else
+                'Первый уровень пока не подтверждён.')
+        text += ' Разных результатов по уровням — '+', '.join(map(str,state['counts']))+'.'
+        if state['events']:
+            path = ' → '.join(str(t['selected']) for t in state['events'])
+            text += f" Выбранная сложность менялась так — {path}. Потрачено кадров — {state['spent']}."
+            if not state['events'][-1]['valid']:
+                text += ' У последней попытки нет действующего подтверждения.'
+        return text
+    p = api.plan_difficulty(e,scope)
+    if p['status']!='planned':
+        return {'covered':'В проверенных условиях усложнять занятие пока незачем.',
+                'task_pending':'Сначала нужно разобрать отложенное поручение.',
+                'assessment_pending':'Сначала нужно оценить пользу предыдущего занятия.',
+                'no_target':'Пока не вижу проверяемого пути к оставшимся целям.',
+                'mixed_history':'Для выбора сложности нужен один разговор.',
+                'no_history':'Нет действующей истории просьб для этого занятия.',
+                'insufficient_variety':'Для повышения нужен другой подтверждённый результат.',
+                'budget':'Для следующего занятия не хватает бюджета.'}.get(p['status'],status(p))
+    seq = moves(dict(ticks=[row.get('groups',{}).get(a,a) for a in p['word']]))
+    why = {'advance':'Предыдущие уровни подтверждены.',
+           'practice':'На этом уровне проверю другой результат.',
+           'start':'Начну с доступного упражнения.',
+           'lower':'Сейчас полезнее более простое упражнение.',
+           'review':'После неудачи вернусь к более простому упражнению.'}
+    warning = ' После предыдущих действий знакомый способ может дать другой результат.' if p.get('risk') else ''
+    return (f"Выбрал бы уровень {p['level']}. "+why[p['reason']]+warning+
+            ' На копии проверил бы шаги «'+seq+'». Это прогноз.')
+
+
+def future_answer(c,query):
+    """Диалог читает выбор и его оценку. Привязанную копию предоставляет стенд."""
+    from information_memory import Scope
+    api = InnerWorlds(c.memory)
+    row = api.latest(query[2])
+    if row['status']!='model':
+        return status(row)
+    e = row['episode']
+    scope = Scope(**api.memory.get(e).active('inner_start')[0].data['scope'])
+    if query[1].startswith('что дало'):
+        report = api.future_result(e,scope)
+        if report['status']=='assessed':
+            s = report['utility']
+            text = (f"На следующих запросах прежняя модель справилась с {s['before']} из {s['count']}, "
+                    f"после занятия — с {s['after']} из {s['count']}. "
+                    f"Новых решений — {s['gained']}, потерянных — {s['lost']}.")
+            if report['review']['proposal']['foregone']:
+                text += (f" Если бы знакомая работа удалась, разница с её учётом "
+                         f"составила бы {s['net_if_familiar_succeeds']:+d}.")
+            return text
+        return {'no_investment':'В этой версии ещё нет результата занятия ради будущих задач.',
+                'familiar_done':'На копии выполнена знакомая работа. Польза для будущих задач пока не измерена.',
+                'acquired':'Новый навык проверен на копии. Польза на следующих запросах пока не измерена.',
+                'not_acquired':'На копии выбранный навык не подтвердился.',
+                'basis_changed':'Основание прежней оценки больше не действует.'}.get(report['status'],status(report))
+    p = api.plan_future(e,scope)
+    if p['status']!='planned':
+        return {'task_pending':'Сначала нужно разобрать отложенное поручение.',
+                'mixed_history':'Нужно выбрать один источник и разговор для сравнения.',
+                'no_history':'Мне пока не хватает истории запросов с известным происхождением.',
+                'no_useful_lesson':'По имеющемуся опыту пока не могу обосновать выбор нового навыка.'}.get(
+                    p['status'],status(p))
+    def show(v):
+        return ('да' if v else 'нет') if type(v) is bool else str(v)
+    goal = ', '.join(k+' = '+show(v) for k,v in p['goal'].items())
+    seq = moves(dict(ticks=[row.get('groups',{}).get(a,a) for a in p['word']]))
+    if p['choice']=='familiar':
+        return ('Сейчас выбрал бы знакомую работу «'+goal+'». По доступным вариантам '
+                'новый навык пока не оправдывает пропуск этой работы. Это прогноз.')
+    cases = p['offers'][p['selected']]['cases']
+    count = max(len(x['gained']) for x in cases)
+    reach = 'один новый результат' if count==1 else f'до {count} разных результатов'
+    return ('Я бы выбрал цель «'+goal+'». На копии проверил бы шаги «'+seq+
+            f"». Учтено запросов из истории — {p['denominator']}. Если прежняя связь сохранилась, "
+            f"так можно получить {reach}. Пользу нужно проверить на новых задачах.")
 
 
 def practice_answer(c,query):
@@ -1020,7 +1408,6 @@ def passage(c,match):
 
 def mission_answer(c,query,report):
     from information_memory import Scope
-    from semantic_memory import key
     api = InnerWorlds(c.memory)
     if report and report[1]=='для':
         matches = c.select(report[2])
@@ -1052,20 +1439,110 @@ def mission_answer(c,query,report):
                  'Отдельное наблюдение не подтвердило прогноз.')
         return 'На копии все шаги совпали с прогнозом. '+label
     setup = api.memory.get(r['episode']).active('inner_start')[0].data
-    frames = r['model']['frames']
-    fields = [k for k in frames[0] if key(k)==key(query[2])]
+    goal = named_goal(r['model']['frames'],query[2],query[3])
+    if isinstance(goal,str):
+        return goal
+    plan = api.plan_task(r['episode'],Scope(**setup['scope']),goal)
+    if plan['status']!='plan':
+        return 'В заданном числе шагов план не найден.'
+    if not plan['actions']:
+        return 'По модели это условие выполнено в начале.'
+    response = ('По модели порядок действий — '+moves(plan)+'. Обязательных промежуточных '
+                'состояний в пределах этого поиска — '+str(len(plan['necessary']))+'.')
+    if plan.get('subgoal',{}).get('status')=='candidate':
+        response += ' '+checkpoint_text(plan)
+    return response
+
+
+def named_goal(frames,field,value):
+    from semantic_memory import key
+    fields = [k for k in frames[0] if key(k)==key(field)]
     if len(fields)!=1:
         return 'Нужно однозначное измеряемое свойство этой модели.'
     k = fields[0]
     def show(v):
         return ('да' if v else 'нет') if type(v) is bool else key(str(v))
-    values = {row[k] for row in frames if show(row[k])==key(query[3])}
+    values = {row[k] for row in frames if show(row[k])==key(value)}
     if len(values)!=1:
         return 'В модели пока нет однозначного результата с таким значением.'
-    plan = api.plan_task(r['episode'],Scope(**setup['scope']),{k:values.pop()})
-    if plan['status']!='plan':
-        return 'В заданном числе шагов план не найден.'
-    if not plan['actions']:
-        return 'По модели это условие выполнено в начале.'
-    return ('По модели порядок действий — '+moves(plan)+'. Обязательных промежуточных '
-            'состояний в пределах этого поиска — '+str(len(plan['necessary']))+'.')
+    return {k:values.pop()}
+
+
+def checkpoint_text(plan,shape=False):
+    rule = plan['subgoal']
+    def show(v):
+        return ('да' if v else 'нет') if type(v) is bool else str(v)
+    condition = ', '.join(k+' = '+show(v) for k,v in rule['condition'].items())
+    split = len(rule['prepare'])
+    text = ('Промежуточная цель по модели — '+condition+'. Сначала '+moves(dict(ticks=plan['ticks'][:split]))+
+            ', затем '+moves(dict(ticks=plan['ticks'][split:]))+'.')
+    if shape:
+        def passage_size(k,v):
+            return ('открыть' if v else 'закрыть')+' проход шириной '+k+' % размера модели'
+        aim = ' и '.join(passage_size(k,v) for k,v in rule['condition'].items())
+        text = ('Промежуточная цель по модели — '+aim+'. Сначала сдвинуть группу '+
+                ', затем группу '.join(rule['prepare'])+'. После этого сдвинуть группу '+
+                ', затем группу '.join(rule['finish'])+'.')
+    if rule.get('previous'):
+        text += ' По известным ситуациям это повтор прежней цели.'
+    if rule['equivalent_rules']>1:
+        text += ' Есть и другие признаки с теми же предсказаниями.'
+    return text
+
+
+def subgoal_answer(c,query):
+    from information_memory import Scope
+    api = InnerWorlds(c.memory)
+    owner = None
+    if query.re is PASSAGE_GOAL or query[1]=='для':
+        owners = c.select(query[2])
+        if len(owners)!=1 or owners[0].origin['source']['kind'] not in ('scene','display'):
+            return 'Нужна одна сохранённая модель с таким именем.'
+        owner = owners[0]
+        scope = context(owner)
+        row = api.latest(name(owner.identity),scope)
+    else:
+        row = api.latest(query[2])
+        if 'mission' in row or row['status']=='model':
+            scope = Scope(**api.memory.get(row['episode']).active('inner_start')[0].data['scope'])
+    if row['status']!='model' and 'mission' not in row:
+        return status(row)
+    if query.re is REVIEW_SUBGOAL:
+        outcome = api.subgoal_result(row['episode'],scope)
+    else:
+        if row['status']!='model':
+            return status(row)
+        goal = ({query[3] or '20':True} if owner else
+                named_goal(row['model']['frames'],query[3],query[4]))
+        if isinstance(goal,str):
+            return goal
+        if query[1]=='проверь подцель':
+            if not owner:
+                return 'Для проверки нужен наблюдатель виртуальной копии. В этой беседе доступен прогноз.'
+            _,read = observer(c.memory,owner)
+            outcome = api.verify_subgoal(row['episode'],scope,goal,read)
+        else:
+            outcome = api.plan_subgoal(row['episode'],scope,goal)
+    state = outcome['status']
+    if state=='no_subgoal':
+        return {'direct':'По модели достаточно одного действия. Подцель не нужна.',
+                'already_met':'По модели цель уже достигнута.',
+                'search_limit':'Поиск подцели исчерпал лимит. Путь к результату сохранился.'}.get(
+                    outcome['reason'],'Путь есть, но по наблюдениям выделить проверяемую подцель не удалось.')
+    if state=='proposed':
+        return checkpoint_text(outcome['proposal'],owner is not None)+' Без подготовки такое же продолжение не даёт результата. Это прогноз.'
+    if state=='verified_on_copy':
+        audit = outcome['audit']
+        outcomes = audit['outcomes']
+        ready = [r['achieved'] for r in outcomes if r['condition']]
+        missing = [r['achieved'] for r in outcomes if not r['condition']]
+        note = ' Отдельное наблюдение совпало.' if outcome['external']=='matched' else ' Внешнего подтверждения нет.'
+        return (checkpoint_text(audit['proposal'],owner is not None)+
+                f" На копиях прогноз совпал во всех проверках ({audit['checked']}). "
+                f"При выполненном условии цель достигнута в {sum(ready)} из {len(ready)} случаев, "
+                f"без него — в {sum(missing)} из {len(missing)}."+note)
+    return {'refuted':'Копия опровергла прогноз. Прежняя запись сохранена.',
+            'no_check':'В этой версии ещё нет отдельной проверки подцели.',
+            'no_plan':'В пределах срока не нашёл пути к цели.',
+            'reference_conflict':'Внешнее наблюдение разошлось с прогнозом.',
+            'basis_changed':'Основание проверки больше не действует.'}.get(state,status(outcome))

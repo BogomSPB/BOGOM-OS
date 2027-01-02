@@ -58,7 +58,10 @@ def defer(api,episode,scope,goal,reference_root=None,**options):
             return hold('changed')
         if any(r.term==token for r in item.active('inner_deferred')):
             return hold('already_deferred',request=token)
+        from inner_history import remember
+        data['model'] = digest(item.active('inner_result')[0].data['model'])
         api.memory._append(db,episode,head,'inner_deferred',token,data)
+        remember(api,db,token)
     return hold('deferred',request=token,episode=episode,reason=plan['reason'])
 
 

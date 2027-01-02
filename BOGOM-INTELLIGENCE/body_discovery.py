@@ -6,9 +6,10 @@ import math
 from statistics import median
 
 from load_evidence import balance_load
-from response_law import discover
+from response_law import discover, scoped_law
 
-SCHEMA='bogom.body-discovery/1'
+LEGACY='bogom.body-discovery/1'
+SCHEMA='bogom.body-discovery/2'
 CALIBRATION='isolated-elastic-bench/1'
 POSITION_ERROR=.002  # мм, каждый канал отдельно
 
@@ -197,9 +198,12 @@ def trace_weight(ask,reference=None):
                 load=state,attribution=source,tests=groups,command_ready=False)
 
 
-def investigate(bench,sensor,history=(),reference=None):
+def investigate(bench,sensor,history=(),reference=None,*,target_level=None,schema=SCHEMA):
     if type(bench) is not Bench:
         raise ValueError('virtual bench required')
+    if schema not in (SCHEMA,LEGACY) or (target_level is not None and
+            (type(target_level) is not int or not 0<=target_level<=30 or schema!=SCHEMA)):
+        raise ValueError('invalid plate level or schema')
     log=[]
     def ask(kind,channel,level,*,isolated=False,contact=False,stage=None,forecast=None,forecast_links=None):
         if len(log)>=240:
@@ -220,6 +224,6 @@ def investigate(bench,sensor,history=(),reference=None):
     # Отдельная измерительная плита сжимает упругую накладку кисти.
     def read(index,stage,forecast):
         return ask('pad',-1,index,contact=True,stage=stage,forecast=forecast).pressure_n
-    law=discover(read,history)
-    return dict(schema=SCHEMA,source='virtual',command_ready=False,bench=asdict(bench),
+    law=discover(read,history) if schema==LEGACY else scoped_law(read,history,target_level)
+    return dict(schema=schema,source='virtual',command_ready=False,bench=asdict(bench),
                 history=list(history),reference=reference,axes=axes,weight=weight,law=law,log=log)

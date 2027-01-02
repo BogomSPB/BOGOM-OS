@@ -48,6 +48,11 @@ class Index:
             skill = rows[0].data
             if skill['version']!=VERSION or skill['episode']!=token:
                 return False
+            cue = skill.get('detour',{}).get('experience')
+            if cue:
+                from inner_experience import same_record
+                if not same_record(self,skill['detour']['source'],cue):
+                    return False
             pending.extend(skill['dependencies'])
         return True
 
@@ -130,11 +135,30 @@ def retain(api,identity,scope,plan):
                 or encode(actual['observed'])!=encode([p['frame'] for p in plan['steps']])):
             return False
         used = list(dict.fromkeys(p['source'] for p in plan.get('parts',()) if 'source' in p))
+        detour = plan.get('detour')
+        if detour:
+            from inner_recovery import supported
+            from inner_detour import VERSION as DETOUR
+            if detour['episode']!=setup['previous'] or audit['external']!='matched':
+                return False
+            state = index.get(setup['previous']).active('inner_result')[0].data['detour']
+            if (state['version']!=DETOUR or state['phase']!='found'
+                    or not supported(index,state['seed'])
+                    or state['seed']['reference']!=audit['reference']
+                    or encode(state['seed']['task'])!=encode(plan['task'])
+                    or state['chosen']['actions']!=actions
+                    or encode(state['chosen']['frames'])!=encode(actual['observed'])):
+                return False
+            if detour['kind']=='skill':
+                used.append(detour['source'])
         if not all(index.available(token) for token in used):
             return False
         if audit.get('returned'):
+            from inner_history import remember
             head = api.memory._append(db,identity,head,'inner_returned',audit['returned'],
-                                      dict(source=audit['deferred_at'],external=audit['external']))
+                                      dict(source=audit['deferred_at'],external=audit['external'],
+                                           episode=identity,word=before+actions))
+            remember(api,db,audit['returned'])
         if not actions:
             return True
         record = dict(version=VERSION,episode=identity,scope=setup['scope'],roots=setup['roots'],
@@ -145,5 +169,18 @@ def retain(api,identity,scope,plan):
                       parts=plan.get('parts',[]),dependencies=used,attempt_cost=result['spent'],
                       verification_cost=len(actual['observed'])*(2 if audit['reference'] is None else 3),
                       localised=False,executable=False)
+        if audit.get('contrast'):
+            rule = plan['subgoal']
+            outcomes = audit.get('outcomes',[])
+            if (audit['checked']!=len(rule['cases']) or len(outcomes)!=audit['checked']
+                    or audit['contrast']!=rule['version'] or record['model']!=rule['model']):
+                return False
+            # Включаем только действительно проверенные успешные варианты.
+            record['checkpoint'] = dict(version=rule['version'],condition=rule['condition'],
+                                        finish=rule['finish'],prefixes=[
+                before+case['prefix'] for case,out in zip(rule['cases'],outcomes)
+                if case['ready'] and out['condition'] and out['achieved']])
+        if detour:
+            record.update(detour=detour,recovery_cost=audit['detour_spent']+result['spent'])
         api.memory._append(db,identity,head,'inner_skill',VERSION,record)
         return True

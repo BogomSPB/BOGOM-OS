@@ -40,7 +40,8 @@ def project(row,setup,samples,spec,lessons,controls,hypothesis,probe,lesson,
             model = rebuild()
 
     def plan():
-        return route(model,row.get('groups',{}),table,spec,lessons,setup['scope'])
+        return route(model,row.get('groups',{}),table,spec,lessons,setup['scope'],
+                     episode=row.get('episode'))
 
     def finish(status):
         total = sum(costs.values()) if status=='projected' else None

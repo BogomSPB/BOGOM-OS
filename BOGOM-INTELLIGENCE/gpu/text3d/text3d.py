@@ -17,8 +17,14 @@ def model():
     return read(data)
 
 EXTRA={'ножках':'leg','башне':'tower','стуле':'chair','башенкой':'tower','ушками':'ear','колечком':'ring','кубиками':'box','шаровыми':'sphere','кольцом':'ring','чашкой':'cup','колесом':'wheel','звездочки':'star','двигателем':'cylinder','крылышками':'wing','колесиках':'wheel','крылами':'wing','кубе':'box','кубом':'box','кубиков':'box','шаре':'sphere','шаром':'sphere','шарика':'sphere','шариками':'sphere','купол':'sphere','куполом':'sphere','куполами':'sphere','пирамиде':'pyramid','пирамидой':'pyramid','конусом':'cone','конусе':'cone','конусами':'cone','цилиндре':'cylinder','цилиндром':'cylinder','платформе':'plate','подставке':'plate','основании':'plate','крыше':'roof','флагами':'flag','двигатели':'cylinder','двигателями':'cylinder','турбинами':'cylinder','башенками':'tower','столе':'table','ногах':'leg','колесах':'wheel','колоннах':'leg','лапах':'leg','рогами':'horn','ушей':'ear','звездой':'star','крыльях':'wing','колец':'ring','спутниками':'sphere','спутника':'sphere','шляпой':'top','деревьями':'tree','роботе':'robot','домике':'house','дереве':'tree','короной':'crown','кристаллами':'diamond','парусами':'wing','фарами':'eye','шипами':'horn','глазами':'eye','деревца':'tree'}
-NUM={'двух':2,'трех':3,'четырех':4,'пяти':5,'шести':6,'семи':7,'восьми':8,'девять':9,'десять':10,'двенадцать':12,'двадцать':20}
+NUM={'двух':2,'трех':3,'четырех':4,'пяти':5,'шести':6,'семи':7,'восьми':8}
+for count,word in enumerate(('девять','десять','одиннадцать','двенадцать','тринадцать',
+                             'четырнадцать','пятнадцать','шестнадцать','семнадцать',
+                             'восемнадцать','девятнадцать','двадцать'),9):
+    NUM[word]=NUM[word+'ю']=count
 ALIASES={**WORDS[0],**EXTRA}
+ALIASES.update(dict.fromkeys(('стабилизаторы','стабилизаторов','стабилизатором','стабилизаторами',
+                              'плавники','плавником','плавников'),'fin'))
 SIZES={'normal':(1,1,1),'tall':(.84,1.52,.84),'wide':(1.48,.88,1.18),'small':(.56,.56,.56),'large':(1.38,1.38,1.38),'flat':(1,.37,1)}
 def dimensions(parts):
     vertices,_=build(parts)
@@ -48,16 +54,20 @@ def decode(clause):
     if pr<.65 or ('кольцом' in words and rel=='around'):rel='auto'
     if ps<.7:size='normal'
     n=int(amount) if amount!='default' and pn>.8 and any(w in WORDS[3] for w in words) else 0
-    for word in words:
+    for i,word in enumerate(words):
         if word in WORDS[1] and word!='кольцом':rel=WORDS[1][word]
         if word in WORDS[2]:size=WORDS[2][word]
         if word in WORDS[3]:n=int(WORDS[3][word])
         if word in NUM:n=NUM[word]
+        if i and words[i-1] in ('двадцать','двадцатью') and (word in WORDS[3] or word in NUM):
+            n+=20
         if word.isdigit():
             n=int(word)
             if n==0:raise ValueError('Укажите положительное число деталей.')
         if word.startswith(('маленьк','небольш')):size='small'
         if word.startswith(('огромн','больш')):size='large'
+    if noun=='fin' and not n and any(w in ('стабилизатор','стабилизатором','плавник','плавником') for w in words):
+        n=1
     if n>24:raise ValueError('За один раз можно повторить деталь до 24 раз.')
     if any(w in words for w in ('колесах','ножках','ногах','лапах','колоннах')):rel='below'
     return noun,n,rel,size
@@ -121,6 +131,105 @@ def described_profile(subject):
     kind='profile' if m[1].startswith(('форм','фигур','объект','тело')) else 'open'
     return [[kind+'/'+ '/'.join(map(str,radii)),0,0,0,.72,1,.72,0,0,0]]
 
+def component(clause,folder,previous):
+    """Имена и составные фигуры разрешаются до выбора штатных деталей."""
+    profile=re.search(r'(?:^| )профиль ([0-9 ]+)$',clause)
+    saved=named(folder,clause) if folder else None
+    if profile:
+        values=list(map(int,profile[1].split()))
+        if not 2<=len(values)<=32 or not all(1<=v<=100 for v in values):
+            raise ValueError("Для профиля укажите от 2 до 32 радиусов от 1 до 100.")
+        unit=[['profile/'+'/'.join(map(str,values)),0,0,0,.7,1,.7,0,0,0]]
+        return 'profile',1,'auto','normal',unit
+    if saved and saved.is_file():
+        return 'named',1,'auto','normal',json.loads(load_name(saved))['parts']
+    body=robot_body(clause)
+    if body:
+        return 'assembly',1,'auto','normal',robot_shapes.make(body)
+    if previous=='fin':
+        # «С двумя стабилизаторами слева и двумя справа».
+        words=clause.split()
+        if (len(words)==2 and words[1] in ('слева','справа','спереди','сзади')
+                and (words[0].isdigit() or words[0] in WORDS[3] or words[0] in NUM)):
+            clause+=' стабилизаторами'
+    return (*decode(clause),None)
+
+
+def saved_mounts(parts):
+    """В сохранённой форме нет ролей. Требуем совпадения всего корпуса
+    с учётом сдвига, масштаба и округления. Один цилиндр ничего не доказывает.
+    """
+    hull=recipe('rocket',default_fins=False)
+    tube=next(p for p in hull if p[0]=='tube')
+    def present(wanted):
+        return any(p[0]==wanted[0] and p[7:]==wanted[7:] and
+                   all(abs(x-y)<.0001 for x,y in zip(p[1:7],wanted[1:7])) for p in parts)
+    for p in parts:
+        if p[0]!='tube' or p[7:]!=tube[7:] or min(p[4:7])<=0:
+            continue
+        scale=tuple(x/y for x,y in zip(p[4:7],tube[4:7]))
+        origin=tuple(p[i]-tube[i]*scale[i-1] for i in range(1,4))
+        if all(map(present,place(hull,scale,origin))):
+            yield p
+
+
+def free_side(parts,tube,mounts):
+    """Между уже занятыми направлениями ищем место для следующей пары."""
+    cx,_,cz=tube[1:4]
+    angles=sorted(math.atan2(p[3]-cz,p[1]-cx)%math.pi for p in parts
+                  if p[0]=='cone' and any(p[7:])
+                  and min(mounts,key=lambda t:math.dist(t[1:4],p[1:4])) is tube)
+    if not angles:
+        return 0
+    gap,start=max((b-a,a) for a,b in zip(angles,angles[1:]+[angles[0]+math.pi]))
+    return (start+gap/2)%math.pi
+
+
+def rocket_fins(tube,unit,w,h,q,n,rel,phase):
+    """Расставить ряды по цилиндру каждой ракеты. Ширина всей сцены здесь не нужна."""
+    cx,cy,cz,rx,ry,rz=tube[1:7]
+    single={'left':math.pi,'right':0,'front':math.pi/2,'back':-math.pi/2}
+    rows=n if rel in single else (n+1)//2 if rel=='sides' else 1
+    gap=1.65
+    height=h*(1+gap*(rows-1)/2)
+    q=min(q,ry/height)
+    center=0 if abs(cy)+height*q<=ry else cy
+    if rel in ('above','below'):
+        q=min(q,.48*ry/h)
+        center=cy+(ry-h*q)*(1 if rel=='above' else -1)
+    if rel=='inside':
+        center=cy
+        q=min(q,.32*min(rx,rz)/w)
+    for j in range(n):
+        if rel=='sides':
+            angle=phase+(math.pi if j%2==0 else 0)
+            row=j//2
+        elif rel in single:
+            angle,row=single[rel],j
+        else:
+            angle,row=2*math.pi*j/n,0
+        c,s=math.cos(angle),math.sin(angle)
+        radius=1/math.hypot(c/rx,s/rz)
+        scale=min(q,2.4*radius/w)
+        distance=radius+.38*w*scale
+        if rel=='inside':
+            distance=.35*radius if n>1 else 0
+        y=center+(row-(rows-1)/2)*gap*h*scale
+        if abs(s)<1e-10:
+            side=1 if c>0 else -1
+            z=0 if abs(cz)<.1*rz else cz
+            yield from place(unit,(scale,)*3,(cx+side*distance,y,z),side)
+            continue
+        # Поворот наклонного конуса вокруг оси корпуса. В build повороты
+        # применяются в порядке X, Y, Z, поэтому пересчитываем все три угла.
+        for p in place(unit,(scale,)*3):
+            slope=math.radians(p[9])
+            a,b=math.sin(slope),math.cos(slope)
+            u,v=distance+p[1],p[3]
+            p[1:4]=[round(cx+c*u-s*v,5),round(y+p[2],5),round(cz+s*u+c*v,5)]
+            p[7:]=[math.degrees(x) for x in (math.atan2(-s*a,c),math.asin(-s*b),math.atan2(a,c*b))]
+            yield p
+
 def assemble(text,variant=0,base=None,folder=None):
     if not base:
         shaped=described_profile(clean(text))
@@ -138,28 +247,25 @@ def assemble(text,variant=0,base=None,folder=None):
     if re.search(r'рогат\w*',head):items.append('два рога')
     if re.search(r'хвостат\w*',head):items.append('хвост')
     if re.search(r'двуглав\w*',head):items.append('две головы')
-    for idx,clause in enumerate(items,int(bool(base))):
-        profile=re.search(r'(?:^| )профиль ([0-9 ]+)$',clause)
-        saved=named(folder,clause) if folder else None
-        if profile:
-            values=list(map(int,profile[1].split()))
-            if not 2<=len(values)<=32 or not all(1<=v<=100 for v in values):
-                raise ValueError("Для профиля укажите от 2 до 32 радиусов от 1 до 100.")
-            key,n,rel,size='profile',1,'auto','normal'
-            unit=[['profile/'+'/'.join(map(str,values)),0,0,0,.7,1,.7,0,0,0]]
-        elif saved and saved.is_file():
-            key,n,rel,size='named',1,'auto','normal'
-            unit=json.loads(load_name(saved))['parts']
-        elif (body:=robot_body(clause)):
-            key,n,rel,size='assembly',1,'auto','normal'
-            unit=robot_shapes.make(body)
-        else:
-            key,n,rel,size=decode(clause)
-            unit=recipe(key)
-        if not idx:
-            if key=='castle' and any('баш' in w for w in items[1:]):unit=unit[:1]+unit[9:]
-            if key=='rocket' and any('стабилизатор' in w for w in items[1:]):unit=unit[:6]+unit[8:]
-            if key=='car' and any('колес' in w for w in items[1:]):unit=[p for p in unit if p[0]!='ring']
+    components=[]
+    failed=None
+    for clause in items:
+        try:
+            previous=components[-1][1] if components else None
+            components.append((clause,*component(clause,folder,previous)))
+        except (ValueError,OSError) as exc:
+            # Сначала сообщаем об ошибке в более ранней группе, например
+            # о превышении общего числа деталей уже в первой фигуре.
+            failed=exc
+            break
+    additions={part[1] for part in components[1:]}
+    copies=1
+    mounts=None
+    for idx,(clause,key,n,rel,size,unit) in enumerate(components,int(bool(base))):
+        if unit is None:
+            unit=recipe(key,default_fins=bool(idx) or 'fin' not in additions,
+                        default_towers=bool(idx) or 'tower' not in additions,
+                        default_wheels=bool(idx) or key!='car' or 'wheel' not in additions)
         if key=='ring' and 'горизонтальн' in clause:unit[0][7]=0
         scale=SIZES[size]
         if variant:scale=tuple(v*rng.uniform(.85,1.15) for v in scale)
@@ -169,22 +275,38 @@ def assemble(text,variant=0,base=None,folder=None):
         if not idx:
             n=n or 1
             if len(unit)*n>96:raise ValueError('Слишком много частей.')
+            if key=='rocket' and 'fin' in additions:
+                # Сначала собираем один экземпляр целиком, затем повторяем.
+                copies,n=n,1
+                mounts=[next(p for p in unit if p[0]=='tube')]
+            elif key!='named':
+                mounts=[]
             for j in range(n):
                 parts.extend(place(unit,(1,1,1),((j-(n-1)/2)*2.22*w,0,0)))
             root_parts=len(parts)
             W,H,D=w*(1+1.11*(n-1)),h,d
             continue
+        automatic=rel=='auto'
         if rel=='auto':
             rel=('sides' if key in ('wing','handle','fin') else 'front' if key in ('eye','window','door','star','heart')
                  else 'below' if key in ('leg','wheel') else 'back' if key=='tail' else 'above')
         n=n or (2 if key in ('wing','horn','eye','ear','fin','antenna') or rel=='sides' else
                  4 if key in ('wheel','leg') else 1)
-        if len(parts)+len(unit)*n>96:raise ValueError('Слишком много частей.')
+        if key=='fin' and mounts is None:
+            mounts=list(saved_mounts(parts[:root_parts]))
+        attached=mounts if key=='fin' else None
+        if copies*(len(parts)+len(unit)*n*(len(attached) if attached else 1))>96:
+            raise ValueError('Слишком много частей.')
         m=max(W,H,D)
         f={'wing':.86,'roof':1.16,'head':.47,'eye':.14,'leg':.54,'flag':.48,'tower':.59,
            'wheel':.32,'window':.19,'door':.36,'horn':.37,'antenna':.4,'tail':.69}.get(key,.41)
         if n>3 and rel not in ('around','below','sides'):f=min(f,1.05/n)
         q=m*f/max(w/scale[0],h/scale[1],d/scale[2])
+        if attached:
+            for tube in attached:
+                phase=free_side(parts,tube,attached) if automatic else 0
+                parts.extend(rocket_fins(tube,unit,w,h,q,n,rel,phase))
+            continue
         for j in range(n):
             t=(2*j/(n-1)-1 if n>1 else 0)
             side=1 if j%2 else -1
@@ -211,6 +333,12 @@ def assemble(text,variant=0,base=None,folder=None):
                 x=(W+w*q)*math.cos(2*math.pi*j/n);z=(D+d*q)*math.sin(2*math.pi*j/n)
             else:x=t*.6*W
             parts.extend(place(unit,(q,q,q),(x,y,z),side if rel=='sides' else 1))
+    if failed:
+        raise failed
+    if copies>1:
+        (width,_,_),_=dimensions(parts)
+        return [p for j in range(copies)
+                for p in place(parts,(1,1,1),((j-(copies-1)/2)*2.22*width,0,0))]
     return parts
 
 def plan(text,variant=0,folder=None):

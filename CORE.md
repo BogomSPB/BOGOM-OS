@@ -1,4 +1,4 @@
-# BOGOM CORE 2.2.0-alpha.1 · neutral runtime
+# BOGOM CORE 2.2.0-alpha.2 · neutral runtime
 
 [Русский](CORE.ru.md) · [License](LICENSE) · [Tests](tests/test_neutral_boot.py)
 
@@ -6,9 +6,9 @@ CORE runs without a personal profile, SOUL or model weights. The bundled Text3D 
 
 ## Start
 
-Download the [2.2.0-alpha.1 source ZIP](https://github.com/BogomSPB/BOGOM-OS/releases/download/v2.2.0-alpha.1/BOGOM-OS-2.2.0-alpha.1.zip) and extract it into an empty directory. [Release notes and checksum](https://github.com/BogomSPB/BOGOM-OS/releases/tag/v2.2.0-alpha.1) · [Development branch](https://github.com/BogomSPB/BOGOM-OS/tree/main)
+Download the [2.2.0-alpha.2 source ZIP](https://github.com/BogomSPB/BOGOM-OS/releases/download/v2.2.0-alpha.2/BOGOM-OS-2.2.0-alpha.2.zip) and extract it into an empty directory. [Release notes and checksum](https://github.com/BogomSPB/BOGOM-OS/releases/tag/v2.2.0-alpha.2) · [Development branch](https://github.com/BogomSPB/BOGOM-OS/tree/main)
 
-Open the `BOGOM-OS` folder containing `versions.json` in your terminal. Run `python3 -I -B tools/check.py`. Expect `BOGOM OS 2.2.0-alpha.1 OK 2`. [Report a run or an error](https://github.com/BogomSPB/BOGOM-OS/issues/1).
+Open the `BOGOM-OS` folder containing `versions.json` in your terminal. Run `python3 -I -B tools/check.py`. Expect `BOGOM OS 2.2.0-alpha.2 OK 2`. [Report a run or an error](https://github.com/BogomSPB/BOGOM-OS/issues/1).
 
 To inspect the status and restart in detail, run both commands from that same folder.
 
@@ -17,7 +17,7 @@ python3 -E -s -S -B BOGOM-CORE/v2/corectl.py status
 python3 -E -s -S -B BOGOM-CORE/v2/local_core.py
 ```
 
-The status JSON should show `core_release` as `2.2.0-alpha.1`, `mode` as `ready` and `identity` as `neutral`. The protocol version in `core_version` is 2. Vision, motion, local text and network sync are optional and can be unavailable.
+The status JSON should show `core_release` as `2.2.0-alpha.2`, `mode` as `ready` and `identity` as `neutral`. The protocol version in `core_version` is 2. Vision, motion, local text and network sync are optional and can be unavailable.
 
 The second command opens a temporary installation twice. Expect `new_boot` and `durable_receipt.replayed` to be true. The same request reads a saved receipt after the restart. The value of `personal_profile` stays `not_opened`. The demo removes its temporary files on normal exit.
 
@@ -31,6 +31,20 @@ python3 -IB -m unittest discover -s tests -p test_inner_explanation.py
 ```
 
 The [memory suite](tests/test_semantic_memory.py) links a new name to a 3D shape, reopens the journal and corrects the description. The [prediction suite](tests/test_inner_explanation.py) checks predictions about a choice recorded before the conditions change. Each successful suite ends with `OK`.
+
+## Resuming a goal and checking earlier experience
+
+Run these checks in the same folder with temporary data.
+
+```sh
+python3 -IB -m unittest discover -s tests -p test_inner_projects.py
+python3 -IB -m unittest discover -s tests -p test_inner_experience.py
+python3 -IB -m unittest discover -s tests -p test_rocket_stabilizers.py
+```
+
+The first suite checks what happens to a goal after an interruption or cancellation. The second asks whether the core can recover a solution after many unrelated events. The old record can suggest a step. Confirmation requires fresh evidence on the current virtual copy. The third suite checks the number and placement of rocket fins in [Text3D](BOGOM-INTELLIGENCE/TEXT3D.md).
+
+When upgrading from 2.2.0-alpha.1, keep a backup of your journal and saved shapes. The CORE protocol remains at version 2. To see the new fin layout on an old rocket, generate a fresh model and save it under a different name.
 
 ## Upgrading from 2.1.0-alpha.3
 

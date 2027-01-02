@@ -2,4 +2,4 @@
 CORE_VERSION = 2
 
 # Число CORE_VERSION сохраняется для клиентов протокола 2.
-CORE_RELEASE = '2.2.0-alpha.1'
+CORE_RELEASE = '2.2.0-alpha.2'

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """Начальные конструкции. Полуразмеры указаны вдоль X, Y, Z."""
-def recipe(key):
+def recipe(key, *, default_fins=True, default_towers=True, default_wheels=True):
     parts=[]
     def add(t,x,y,z,w,h,d,ax=0,ay=0,az=0):
         parts.append([t,x,y,z,w,h,d,ax,ay,az])
@@ -41,7 +41,7 @@ def recipe(key):
         tube(0,0,0,.37,.75,.37);cone(0,1.06,0,.37,.38,.37)
         add('trunk',0,-.88,0,.29,.15,.29)
         wheel(0,.37,.36,.19);ball(0,.37,.34,.15,.15,.045)
-        pair('cone',.43,-.54,0,.22,.48,.12,12)
+        if default_fins:pair('cone',.43,-.54,0,.22,.48,.12,12)
         for i in range(3):box(0,.02-.09*i,.378,.15,.019,.018)
     elif key=='plane':
         ball(0,0,0,.26,.23,1.35);ball(0,0,.14,1.6,.074,.39)
@@ -63,7 +63,8 @@ def recipe(key):
         if key=='car':ball(-.13,.12,0,.84,.42,.49)
         else:box(.76,.27,0,.38,.42,.5);box(-.45,.37,0,.68,.51,.51)
         for s in (-1,1):
-            for x in (-.81,.81):wheel(x,-.34,s*.53,.29)
+            if default_wheels:
+                for x in (-.81,.81):wheel(x,-.34,s*.53,.29)
             ball(1.17,-.05,.32*s,.05,.085,.085)
     elif key=='robot':
         box(0,0,0,.47,.47,.28);box(0,.81,0,.44,.29,.28)
@@ -74,7 +75,7 @@ def recipe(key):
     elif key in ('house','castle'):
         box(0,-.14,0,.92,.62,.65)
         if key=='house':add('pyramid',0,.85,0,1.55,.45,1.17,ay=45)
-        else:
+        elif default_towers:
             for z in (-.58,.58):
                 pair('tube',.91,.03,z,.26,.84,.26)
                 pair('cone',.91,1.13,z,.34,.32,.34)

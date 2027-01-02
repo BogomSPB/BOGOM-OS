@@ -166,9 +166,12 @@ class Experiment:
                 self.observe(word,'review')
             # Упражнение или диагностический вопрос с полностью ожидаемым ответом
             # не меняют алфавит и глубину. Прежняя модель уже прошла их проверки.
-            if (audit is not None and self.current and audit.report.get('observed')
-                    and (getattr(audit,'slot',None) in ('practice','progress','topic','resource')
-                         or audit.report.get('kind')=='diagnostic')
+            if getattr(audit,'slot',None)=='learning':
+                result = audit.finish(self)
+            elif (audit is not None and self.current and audit.report.get('observed')
+                    and (getattr(audit,'slot',None) in ('practice','progress','topic','resource',
+                                                        'future_trial','future_review','difficulty_trial')
+                         or audit.report.get('kind')=='diagnostic' or audit.report.get('contrast'))
                     and engine.mismatch(self.current,self.samples) is None):
                 last = self.memory.get(self.setup['previous']).active('inner_result')[0].data
                 result = dict(model=self.current,witnesses=last['witnesses'],reused_model=True)
@@ -188,12 +191,21 @@ class Experiment:
         result.update(episode=self.identity,executable=False,spent=self.spent,trials=self.trials,
                       misses=self.errors,review=self.review,prefixes=len(self.samples))
         self.record('inner_result',result)
+        detour = result.get('detour')
+        if (detour and result['status'] in ('model','budget')
+                and detour['phase'] in ('paused','found')):
+            self.record('inner_detour_pending',dict(reason=detour['phase']))
 
 
 class InnerWorlds:
     """Каждый запрос к наблюдателю относится к восстановленной виртуальной копии."""
-    def __init__(self,memory):
+    def __init__(self,memory,*,case_bytes=None):
+        from inner_retention import DEFAULT, limit
+        self.case_bytes = limit(DEFAULT if case_bytes is None else case_bytes)
         self.memory = memory
+        # На старте только ссылки. Ни показаний, ни права на новую попытку в них нет.
+        from inner_projects import pending
+        self.recovered_projects = pending(self)
 
     def _load(self,identity,scope=None,*,current=False):
         samples,chain = {},[]
@@ -265,11 +277,27 @@ class InnerWorlds:
         identity = self.memory.remember(dict(kind='inner_world',run=token_hex(16)),
                                         name,parent=previous or parent)
         with self.memory.transaction(True) as db:
+            if getattr(audit,'recovery_seed',None):
+                from inner_recovery import supported
+                from inner_scene import current
+                from inner_skills import Index
+                index = Index(self.memory,db)
+                if not current(index,previous) or not supported(index,audit.recovery_seed):
+                    return hold('basis_changed',episode=previous,spent=0)
             _,head = self.memory._read(db,identity)
+            if getattr(audit,'slot',None)=='learning':
+                from inner_learning import claim
+                from inner_skills import Index
+                status,head = claim(Index(self.memory,db),audit.report['proposal'],identity,head)
+                if status:
+                    return hold(status,episode=previous,spent=0)
             head = self.memory._append(db,identity,head,'inner_start',tag,setup)
         study = Experiment(self.memory,identity,setup,head,read,samples,model)
         study.run(word,audit)
-        return self._load(identity,scope,current=True)[0]
+        result = self._load(identity,scope,current=True)[0]
+        if getattr(audit,'slot',None)=='learning':
+            result.setdefault('spent',study.spent)
+        return result
 
     def learn(self,name,scope,actions,read,*,roots,budget=1024,depth=1):
         return self._run(name,scope,actions,read,roots,budget,depth)
@@ -278,6 +306,22 @@ class InnerWorlds:
         """Построить весь маршрут и найти необходимые промежуточные состояния."""
         from inner_task import preview
         return preview(self,episode,scope,goal,options)
+
+    def plan_subgoal(self,episode,scope,goal,*,after=(),limit=12,preserve=None):
+        """Найти промежуточное условие без подсказок из банка навыков."""
+        from inner_checkpoint import plan
+        return plan(self,episode,scope,goal,after,limit,preserve)
+
+    def verify_subgoal(self,episode,scope,goal,read,*,after=(),limit=12,preserve=None,
+                       reference=None,budget=4096):
+        """Проверить подготовку, контроль и исходный результат только на копиях."""
+        from inner_checkpoint import verify
+        return verify(self,episode,scope,goal,after,limit,preserve,read,reference,budget)
+
+    def subgoal_result(self,episode,scope):
+        """Перечитать проверку с контролем области и отзыва оснований."""
+        from inner_checkpoint import result
+        return result(self,episode,scope)
 
     def revalue_skill(self,episode,scope,values,**options):
         """Пересчитать выбор по ценности исходов без нового исполнения."""
@@ -301,16 +345,127 @@ class InnerWorlds:
 
     def plan_practice(self,episode,scope,**options):
         """Пересчитать свободное упражнение без запуска и изменения памяти."""
+        if 'reference' in options:
+            if 'programs' in options or 'required' in options:
+                return hold('restricted_practice')
+            return self.plan_learning(episode,scope,**options)
         from inner_practice import prepare
         return prepare(self,episode,scope,**options)
+
+    def plan_learning(self,episode,scope,*,reference=None,**options):
+        """Составить новое занятие и прямое сравнение до получения ответов."""
+        from inner_learning import plan
+        return plan(self,episode,scope,reference=reference,**options)
+
+    def improve_learning(self,episode,scope,read,*,reference=None,**options):
+        """Сравнить способы учиться на новых вопросах в виртуальных копиях."""
+        from inner_learning import run
+        return run(self,episode,scope,read,reference=reference,**options)
+
+    def learning_result(self,episode,scope):
+        """Оценка испытанной версии и доступность оснований после перезапуска."""
+        from inner_learning import result
+        return result(self,episode,scope)
 
     def plan_study(self,episode,scope,**options):
         """Найти проверку, различающую прогнозы будущих действий до поручения."""
         from inner_study import plan
         return plan(self,episode,scope,**options)
 
+    def plan_future(self,episode,scope,**options):
+        """Оценить свободное занятие до появления будущих запросов."""
+        from inner_future import plan
+        return plan(self,episode,scope,**options)
+
+    def invest_future(self,episode,scope,read,*,reference=None,**options):
+        """Проверить выбранное занятие только на восстановленных копиях."""
+        from inner_investment import invest
+        return invest(self,episode,scope,read,reference,**options)
+
+    def assess_future(self,episode,scope,read,*,reference=None,budget=512):
+        """Сравнить старую и новую модели на первых последующих запросах."""
+        from inner_investment import assess
+        return assess(self,episode,scope,read,reference,budget)
+
+    def future_result(self,episode,scope):
+        """Перечитать замысел и отдельно результат проверки пользы."""
+        from inner_investment import result
+        return result(self,episode,scope)
+
+    def plan_initiative(self,episode,scope,**options):
+        """Оценка свободного окна без наблюдений и изменений памяти."""
+        from inner_initiative import plan
+        return plan(self,episode,scope,**options)
+
+    def take_initiative(self,episode,scope,read,*,reference=None,**options):
+        """Одна обратимая проба на виртуальной копии либо ожидание."""
+        from inner_initiative import take
+        return take(self,episode,scope,read,reference,**options)
+
+    def serve_request(self,episode,scope,request,read,**options):
+        """Проверить адресованную просьбу на копии, включая сам конечный результат."""
+        from inner_initiative import serve
+        return serve(self,episode,scope,request,read,**options)
+
+    def initiative_result(self,episode,scope):
+        """Последнее окно или ответ на просьбу. Новых действий не запускает."""
+        from inner_initiative import result
+        return result(self,episode,scope)
+
+    def interrupt_initiative(self,episode,scope,operation):
+        """Закрыть незавершённое окно, сохраняя границу оплаченной работы."""
+        from inner_delivery import abandon
+        return abandon(self,episode,scope,operation)
+
+    def plan_difficulty(self,episode,scope,**options):
+        """Выбрать трудность и упражнение по подтверждённым решениям."""
+        from inner_difficulty import plan
+        return plan(self,episode,scope,**options)
+
+    def train_difficulty(self,episode,scope,read,*,reference=None,**options):
+        """Один добровольный опыт с повторной проверкой на текущей копии."""
+        from inner_difficulty import train
+        return train(self,episode,scope,read,reference,**options)
+
+    def difficulty_history(self,episode,scope):
+        """Выбранные и фактически подтверждённые уровни вместе с расходами."""
+        from inner_difficulty import history
+        return history(self,episode,scope)
+
+    def start_project(self,episode,scope,*,outlook=None,**options):
+        """Выбрать собственную цель до первого свободного занятия на копии."""
+        from inner_projects import start
+        return start(self,episode,scope,options,outlook=outlook)
+
+    def next_project(self,*,outlook=None):
+        """Самостоятельно найти продолжение во всём профиле без названия модели."""
+        from inner_projects import choose
+        return choose(self,outlook)
+
+    def resume_project(self,scope,read,*,reference=None,budget=1024,outlook=None):
+        """Один свободный слот. Привязку наблюдателей передают заново."""
+        from inner_projects import resume
+        return resume(self,scope,read,reference,budget,outlook)
+
+    def cancel_project(self,project,reason):
+        """Снять одну цель навсегда, сохранив её основания и прежние результаты."""
+        from inner_projects import cancel
+        return cancel(self,project,reason)
+
+    def project_status(self,project):
+        """Различать принятие к проверке и результат на копии."""
+        from inner_projects import status
+        return status(self,project)
+
+    def case_history(self,token,question=None,*,archive=False):
+        """Что удалось сохранить для продолжения цели или поручения на копии."""
+        from inner_history import recall
+        return recall(self,token,question,archive)
+
     def plan_session(self,episode,scope,**options):
         """Сравнить планы занятий в одном бюджете с учётом цены смены темы."""
+        if 'free' in options:
+            return self.plan_initiative(episode,scope,**options)
         from inner_schedule import plan
         return plan(self,episode,scope,**options)
 
@@ -400,6 +555,8 @@ class InnerWorlds:
 
     def run_session(self,episode,scope,read,**options):
         """Пересчитывать план после каждой оплаченной проверки на копии."""
+        if 'free' in options:
+            return self.take_initiative(episode,scope,read,**options)
         from inner_schedule import run
         return run(self,episode,scope,read,**options)
 
@@ -447,6 +604,22 @@ class InnerWorlds:
         """Восстановить постановку из журнала, повторно проверить основания."""
         from inner_task import resume_task
         return resume_task(self,episode,scope,read,reference,budget,attempts)
+
+    def recover_task(self,episode,scope,read,*,reference=None,budget=4096):
+        """Получить условие из прежнего опыта и проверить замену способа на копии."""
+        from inner_recovery import recover
+        return recover(self,episode,scope,read,reference,budget)
+
+    @property
+    def pending_recoveries(self):
+        """Актуальные незавершённые поиски, включая неудачный результат занятия."""
+        from inner_recovery import pending
+        return pending(self)
+
+    def recovery_result(self,episode,scope):
+        """Отличить найденное продолжение от заново проверенного навыка."""
+        from inner_recovery import result
+        return result(self,episode,scope)
 
     def defer_task(self,episode,scope,goal,**options):
         """Сохранить условие, для которого пока нет пути."""
@@ -614,6 +787,8 @@ class InnerWorlds:
         r,setup,samples = self._load(episode,scope,current=True)
         if r['status']!='budget':
             return r
+        if r.get('detour'):
+            return hold('reference_unverified',episode=episode,spent=0)
         owner = self.memory.get(episode)
         word = None
         model = None
