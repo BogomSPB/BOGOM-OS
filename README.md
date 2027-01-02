@@ -29,7 +29,7 @@ We need your **financial support**. Donations help us develop BOGOM OS, rent ser
 
 We also need **computing resources** to train models and test new algorithms. If you can offer us time on a GPU server, we’d be grateful.
 
-**We’d be delighted to accept a donated robot for our experiments with BOGOM OS.**
+We welcome donations of robots for our experiments. **When testing, adapting and deploying BOGOM OS, we’ll give priority to the robot models you provide.**
 
 [Donate](https://bogomspb.github.io/BOGOM-OS/demo.html#support) · [Contact us](mailto:bogom@vk.com)
 
