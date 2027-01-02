@@ -1,11 +1,11 @@
-<a href="https://bogomspb.github.io/BOGOM-OS/?lang=ru">
+<a href="https://bogom.org/">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/cover.png">
     <img width="100%" src="docs/assets/cover.gif" alt="BOGOM OS · Ядро из частиц превращается в робопса, манипулятор, гуманоида и девушку-андроида">
   </picture>
 </a>
 
-<p align="center"><a href="https://github.com/BogomSPB/BOGOM-OS/releases/download/v2.2.0-alpha.1/BOGOM-OS-2.2.0-alpha.1.zip">Скачать 2.2.0-alpha.1</a> · <a href="CORE.ru.md">Первый запуск</a> · <a href="https://bogomspb.github.io/BOGOM-OS/?lang=ru#support">Поддержать</a> · <a href="README.md">English</a></p>
+<p align="center"><a href="https://github.com/BogomSPB/BOGOM-OS/releases/download/v2.2.0-alpha.1/BOGOM-OS-2.2.0-alpha.1.zip">Скачать 2.2.0-alpha.1</a> · <a href="CORE.ru.md">Первый запуск</a> · <a href="https://bogomspb.github.io/BOGOM-OS/demo.html?lang=ru#support">Поддержать</a> · <a href="README.md">English</a></p>
 
 # Искусственный разум с открытым кодом
 

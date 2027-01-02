@@ -1,6 +1,6 @@
 # Roadmap · План развития
 
-[Release 2.2.0-alpha.1](https://github.com/BogomSPB/BOGOM-OS/releases/tag/v2.2.0-alpha.1) · [Interactive replay · 2.1.0-alpha.3](https://bogomspb.github.io/BOGOM-OS/#lab) · [Запись опыта · 2.1.0-alpha.3](https://bogomspb.github.io/BOGOM-OS/?lang=ru#lab)
+[Release 2.2.0-alpha.1](https://github.com/BogomSPB/BOGOM-OS/releases/tag/v2.2.0-alpha.1) · [Interactive replay · 2.1.0-alpha.3](https://bogomspb.github.io/BOGOM-OS/demo.html#lab) · [Запись опыта · 2.1.0-alpha.3](https://bogomspb.github.io/BOGOM-OS/demo.html?lang=ru#lab)
 
 **Independent replication.** Check whether the same three virtual samples produce the recorded results on another computer. The core selected sample 3 for compression and deferred its decision on sideways displacement. [Run both trials](CORE.md#compare-three-virtual-samples) and [report the results](https://github.com/BogomSPB/BOGOM-OS/issues/1). This alpha uses simulated devices only.
 

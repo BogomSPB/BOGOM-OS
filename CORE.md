@@ -55,7 +55,7 @@ BOGOM INTELLIGENCE records its predictions before the simulated grippers measure
 - `defer` means the core withheld its choice. Read `reason` for the cause. The initial `proposal` can still be present.
 - `hardware` and `command_ready` stay `false`. This exercise uses simulated contact only.
 
-[Compare the readings](https://bogomspb.github.io/BOGOM-OS/#lab) from the 2.1.0-alpha.3 replay. With the default seed, compression gave `choice = 2` (sample 3) and shift gave `choice = null` with `reason = uncertain`. Try `--count 2` for a pair. Run `python3 -IB tools/compare_samples.py --help` for all options.
+[Compare the readings](https://bogomspb.github.io/BOGOM-OS/demo.html#lab) from the 2.1.0-alpha.3 replay. With the default seed, compression gave `choice = 2` (sample 3) and shift gave `choice = null` with `reason = uncertain`. Try `--count 2` for a pair. Run `python3 -IB tools/compare_samples.py --help` for all options.
 
 ## Test and rebuild
 

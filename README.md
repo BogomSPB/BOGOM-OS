@@ -1,11 +1,11 @@
-<a href="https://bogomspb.github.io/BOGOM-OS/">
+<a href="https://bogom.org/">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/cover.png">
     <img width="100%" src="docs/assets/cover.gif" alt="BOGOM OS · A particle core becomes a robot dog, a robotic arm, a humanoid and an android avatar">
   </picture>
 </a>
 
-<p align="center"><a href="https://github.com/BogomSPB/BOGOM-OS/releases/download/v2.2.0-alpha.1/BOGOM-OS-2.2.0-alpha.1.zip">Download 2.2.0-alpha.1</a> · <a href="CORE.md">Get started</a> · <a href="https://bogomspb.github.io/BOGOM-OS/#support">Support</a> · <a href="README.ru.md">Русский</a></p>
+<p align="center"><a href="https://github.com/BogomSPB/BOGOM-OS/releases/download/v2.2.0-alpha.1/BOGOM-OS-2.2.0-alpha.1.zip">Download 2.2.0-alpha.1</a> · <a href="CORE.md">Get started</a> · <a href="https://bogomspb.github.io/BOGOM-OS/demo.html#support">Support</a> · <a href="README.ru.md">Русский</a></p>
 
 # An open-source artificial mind
 
