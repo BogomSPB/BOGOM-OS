@@ -11,7 +11,7 @@
 
 ### Исследователям и инженерам
 
-- [Сравните сжатие и боковой сдвиг одних и тех же образцов](https://bogomspb.github.io/BOGOM-OS/demo.html?lang=ru#lab). Для воспроизведения используйте [выпуск 2.1.0-alpha.3](https://github.com/BogomSPB/BOGOM-OS/releases/tag/v2.1.0-alpha.3) и [обе команды](CORE.ru.md#сравнение-трёх-виртуальных-образцов). В [задаче № 1](https://github.com/BogomSPB/BOGOM-OS/issues/1) укажите `status`, `choice` и `reason` для каждого запуска. Если изменили параметры, приложите команды.
+- Сравните сжатие и боковой сдвиг одних и тех же образцов. Для воспроизведения используйте [выпуск 2.1.0-alpha.3](https://github.com/BogomSPB/BOGOM-OS/releases/tag/v2.1.0-alpha.3) и [обе команды](CORE.ru.md#сравнение-трёх-виртуальных-образцов). В [задаче № 1](https://github.com/BogomSPB/BOGOM-OS/issues/1) укажите `status`, `choice` и `reason` для каждого запуска. Если изменили параметры, приложите команды.
 - [Обучение и память](https://github.com/BogomSPB/BOGOM-OS/issues/20) — предложите способ выявить смешение опыта разных тел после перезапуска.
 - [Робототехника](https://github.com/BogomSPB/BOGOM-OS/issues/14) — опишите кинематику руки, единицы измерения и допустимые диапазоны для симуляции.
 - [Зрение](https://github.com/BogomSPB/BOGOM-OS/issues/8) — проверьте, что наблюдение из одной виртуальной среды не принимается за наблюдение из другой.
@@ -34,7 +34,7 @@
 
 ## Join the project
 
-[Compare the two outcomes](https://bogomspb.github.io/BOGOM-OS/demo.html#lab) on the same samples. Use [release 2.1.0-alpha.3](https://github.com/BogomSPB/BOGOM-OS/releases/tag/v2.1.0-alpha.3) and [run both commands](CORE.md#compare-three-virtual-samples). Share `status`, `choice` and `reason` for each question in [issue #1](https://github.com/BogomSPB/BOGOM-OS/issues/1). Include the commands if you changed any options.
+Compare the two outcomes on the same samples. Use [release 2.1.0-alpha.3](https://github.com/BogomSPB/BOGOM-OS/releases/tag/v2.1.0-alpha.3) and [run both commands](CORE.md#compare-three-virtual-samples). Share `status`, `choice` and `reason` for each question in [issue #1](https://github.com/BogomSPB/BOGOM-OS/issues/1). Include the commands if you changed any options.
 
 Researchers and robotics engineers can start with [memory isolation](https://github.com/BogomSPB/BOGOM-OS/issues/20), [robot arm kinematics](https://github.com/BogomSPB/BOGOM-OS/issues/14) or [vision across environments](https://github.com/BogomSPB/BOGOM-OS/issues/8). In the issue, describe the question, the data you plan to use and the result you expect.
 
@@ -48,11 +48,11 @@ Branch from `main` in your fork. Run `python3 -I -B tools/check.py` and the affe
 
 Run `python3 -I -B tools/public_check.py` after staging changes. Pass a release ZIP as its argument to inspect that archive instead. Review the diff manually too. To regenerate the particle cloud example, run `python3 -I -B tools/showcase.py`.
 
-### Запись сравнения · Comparison replay
+### Данные измерений · Measurement data
 
 Для проверки записи используйте CPython 3.12 и чистую копию [исходников alpha.3](https://github.com/BogomSPB/BOGOM-OS/releases/download/v2.1.0-alpha.3/BOGOM-OS-2.1.0-alpha.3.zip). Из корня текущей ветки запустите команду ниже, заменив `path/to/BOGOM-OS` путём к распакованному выпуску. Вывод содержит только данные симуляции. Сравните с [опубликованной записью](docs/lab/alpha3.json).
 
-To inspect the lab data, use CPython 3.12 and the [alpha.3 ZIP](https://github.com/BogomSPB/BOGOM-OS/releases/download/v2.1.0-alpha.3/BOGOM-OS-2.1.0-alpha.3.zip). From the current repository root, replace `path/to/BOGOM-OS` with the extracted release folder. Compare the output with [the replay](docs/lab/alpha3.json).
+To inspect the lab data, use CPython 3.12 and the [alpha.3 ZIP](https://github.com/BogomSPB/BOGOM-OS/releases/download/v2.1.0-alpha.3/BOGOM-OS-2.1.0-alpha.3.zip). From the current repository root, replace `path/to/BOGOM-OS` with the extracted release folder. Compare the output with [the recorded measurements](docs/lab/alpha3.json).
 
 ```sh
 python3 -IB docs/lab/record.py path/to/BOGOM-OS

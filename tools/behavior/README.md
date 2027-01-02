@@ -1,10 +1,10 @@
 # Inside CORE · Внутри ядра
 
-[Replay / Запись](https://bogomspb.github.io/BOGOM-OS/demo.html#experiment) · [Motion / Движение](https://bogomspb.github.io/BOGOM-OS/demo.html?lang=ru#motion) · [JSON](../../docs/assets/behavior.json)
+[Test data / Данные проверки](../../docs/assets/behavior.json)
 
-Use the main branch and CPython 3.12 from the repository root. The web page replays exported data. The commands below start the local programs with synthetic fixtures in temporary directories. No user profile, network or hardware controller is required.
+Use the main branch and CPython 3.12 from the repository root. The commands below start the local programs with synthetic fixtures in temporary directories. No user profile, network or hardware controller is required.
 
-Используйте ветку main и CPython 3.12. Страница показывает запись. Команды ниже запускают программы локально из корня репозитория. Данные тестовые, состояние хранится во временных каталогах.
+Используйте ветку main и CPython 3.12. Команды ниже запускают программы локально из корня репозитория. Данные тестовые, состояние хранится во временных каталогах.
 
 ## 1 · CORE command log / Журнал команд CORE
 

@@ -34,17 +34,11 @@ The [virtual room](BOGOM-CONNECTORS/virtual_room.py) shows two confirmed turns a
 
 Physical actuation, open-ended dialogue and booting directly into BOGOM OS each require separate testing.
 
-### An experiment you can repeat
-
-In an [earlier simulation](https://bogomspb.github.io/BOGOM-OS/demo.html#lab), the core chose the third of three samples when asked which compressed the least. Asked which moved the least sideways, it deferred the decision. Can you reproduce both outcomes on a different computer?
-
-[Run both trials](CORE.md#compare-three-virtual-samples) · [Share your results](https://github.com/BogomSPB/BOGOM-OS/issues/1)
-
 ### Get involved
 
 [Check the first run](https://github.com/BogomSPB/BOGOM-OS/milestone/1) · [Test virtual bodies](https://github.com/BogomSPB/BOGOM-OS/milestone/2) · [Prepare connectors](https://github.com/BogomSPB/BOGOM-OS/milestone/3)
 
-[Suggest a test](https://github.com/BogomSPB/BOGOM-OS/discussions) · [Suggest a device for simulation](https://github.com/BogomSPB/BOGOM-OS/discussions/18)
+[Report test results](https://github.com/BogomSPB/BOGOM-OS/issues/1) · [Suggest a test](https://github.com/BogomSPB/BOGOM-OS/discussions) · [Suggest a device for simulation](https://github.com/BogomSPB/BOGOM-OS/discussions/18)
 
 ---
 
@@ -80,14 +74,8 @@ In an [earlier simulation](https://bogomspb.github.io/BOGOM-OS/demo.html#lab), t
 
 Управление физическими приводами, свободный диалог и загрузка BOGOM OS без другой операционной системы требуют отдельных испытаний.
 
-### Опыт, который можно повторить
-
-В [одном из прежних опытов](https://bogomspb.github.io/BOGOM-OS/demo.html?lang=ru#lab) ядро сравнило три виртуальных образца. На вопрос, какой образец сжимается меньше всего, оно выбрало третий. Когда нужно было определить, какой из них меньше всего смещается вбок, ядро отложило решение. Удастся ли повторить оба результата на другом компьютере?
-
-[Повторить оба опыта](CORE.ru.md#сравнение-трёх-виртуальных-образцов) · [Сообщить результаты](https://github.com/BogomSPB/BOGOM-OS/issues/1)
-
 ### Как участвовать
 
 [Проверить первый запуск](https://github.com/BogomSPB/BOGOM-OS/milestone/1) · [Испытать виртуальные тела](https://github.com/BogomSPB/BOGOM-OS/milestone/2) · [Подготовить подключение устройств](https://github.com/BogomSPB/BOGOM-OS/milestone/3)
 
-[Предложить проверку](https://github.com/BogomSPB/BOGOM-OS/discussions) · [Предложить устройство для симуляции](https://github.com/BogomSPB/BOGOM-OS/discussions/18)
+[Сообщить результаты](https://github.com/BogomSPB/BOGOM-OS/issues/1) · [Предложить проверку](https://github.com/BogomSPB/BOGOM-OS/discussions) · [Предложить устройство для симуляции](https://github.com/BogomSPB/BOGOM-OS/discussions/18)

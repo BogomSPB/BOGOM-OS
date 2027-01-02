@@ -5,7 +5,7 @@
   </picture>
 </a>
 
-<p align="center"><a href="https://github.com/BogomSPB/BOGOM-OS/releases/download/v2.2.0-alpha.1/BOGOM-OS-2.2.0-alpha.1.zip">Скачать</a> · <a href="CORE.ru.md">Первый запуск</a> · <a href="ROADMAP.md#план-развития">План развития</a> · <a href="https://bogomspb.github.io/BOGOM-OS/demo.html?lang=ru#support">Поддержать</a> · <a href="README.md">English</a></p>
+<p align="center"><a href="https://github.com/BogomSPB/BOGOM-OS/releases/download/v2.2.0-alpha.1/BOGOM-OS-2.2.0-alpha.1.zip">Скачать</a> · <a href="CORE.ru.md">Первый запуск</a> · <a href="ROADMAP.md#план-развития">План развития</a> · <a href="#поддержать-bogom-os">Поддержать</a> · <a href="README.md">English</a></p>
 
 # Создание искусственного разума
 
@@ -31,7 +31,7 @@ BOGOM INTELLIGENCE связывает название предмета с ег�
 
 Мы с радостью примем в дар роботов для экспериментов. **При тестировании, адаптации и внедрении BOGOM OS мы будем отдавать приоритет тем моделям роботов, которые вы нам предоставите.**
 
-[Сделать пожертвование](https://bogomspb.github.io/BOGOM-OS/demo.html?lang=ru#support) · [Написать нам](mailto:bogom@vk.com)
+[Сайт проекта](https://bogom.org/) · [Написать нам](mailto:bogom@vk.com)
 
 ## Один разум. Разные тела.
 

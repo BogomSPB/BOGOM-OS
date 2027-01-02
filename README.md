@@ -5,7 +5,7 @@
   </picture>
 </a>
 
-<p align="center"><a href="https://github.com/BogomSPB/BOGOM-OS/releases/download/v2.2.0-alpha.1/BOGOM-OS-2.2.0-alpha.1.zip">Download</a> · <a href="CORE.md">Get started</a> · <a href="ROADMAP.md#roadmap">Roadmap</a> · <a href="https://bogomspb.github.io/BOGOM-OS/demo.html#support">Support</a> · <a href="README.ru.md">Русский</a></p>
+<p align="center"><a href="https://github.com/BogomSPB/BOGOM-OS/releases/download/v2.2.0-alpha.1/BOGOM-OS-2.2.0-alpha.1.zip">Download</a> · <a href="CORE.md">Get started</a> · <a href="ROADMAP.md#roadmap">Roadmap</a> · <a href="#support-bogom-os">Support</a> · <a href="README.ru.md">Русский</a></p>
 
 # Building an Artificial Mind
 
@@ -31,7 +31,7 @@ We also need **computing resources** to train models and test new algorithms. If
 
 We welcome donations of robots for our experiments. **When testing, adapting and deploying BOGOM OS, we’ll give priority to the robot models you provide.**
 
-[Donate](https://bogomspb.github.io/BOGOM-OS/demo.html#support) · [Contact us](mailto:bogom@vk.com)
+[Project website](https://bogom.org/) · [Contact us](mailto:bogom@vk.com)
 
 ## One mind. Many bodies.
 
